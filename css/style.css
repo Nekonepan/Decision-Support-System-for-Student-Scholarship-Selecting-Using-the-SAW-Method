@@ -1,0 +1,74 @@
+:root {
+  --bg: #f7f9fc;
+  --fg: #14213d;
+  --line: #cbd5e1;
+  --acc: #1d4ed8;
+  --ok: #dbeafe;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --fg: #e2e8f0;
+    --line: #334155;
+    --acc: #93c5fd;
+    --ok: #1e3a5f;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, sans-serif;
+  max-width: 900px;
+  margin: auto;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.1rem;
+  border-bottom: 2px solid var(--acc);
+  margin-top: 28px;
+}
+
+.w {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 4px;
+}
+
+select {
+  max-width: 100%;
+}
+
+tr.ok {
+  background: var(--ok);
+}
+
+#cr {
+  font-weight: 700;
+}
