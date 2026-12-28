@@ -110,7 +110,7 @@ export function renderModeUI({ mode, hasData, presetCompatible }) {
  *   criteria: Array<{ id: string, column: string, label: string, type: "benefit" | "cost" }>
  * }} customConfig
  */
-export function renderCustomMapping(headers, customConfig) {
+export function renderCustomMapping(headers, customConfig, criterionColumns = [], rows = []) {
   $("identity-col").innerHTML = buildHeaderOptions(
     headers,
     customConfig.identityColumn,
@@ -118,6 +118,12 @@ export function renderCustomMapping(headers, customConfig) {
   );
   $("tie-breaker").innerHTML = buildHeaderOptions(headers, customConfig.tieBreakerColumn || "", "(Nonaktif)");
   $("tie-order").value = customConfig.tieBreakerOrder || "desc";
+  $("criterion-column").innerHTML = `<option value="">(Pilih kolom kriteria)</option>${criterionColumns.map(column => {
+    const numeric = rows.length && rows.slice(0, 10).every(row => String(row[column] ?? "").trim() === "" || Number.isFinite(Number(String(row[column]).trim())));
+    return `<option value="${escapeHTML(column)}">${escapeHTML(column)} (${numeric ? "angka" : "kategori"})</option>`;
+  }).join("")}`;
+  $("add-criterion").disabled = !criterionColumns.length;
+  $("criterion-note").textContent = "Bobot awal dibagi rata setiap kali kriteria ditambah/dihapus. Untuk kolom kategori, isi skor angka untuk setiap nilai kategori sesuai aturan beasiswa.";
 
   if (!headers.length) {
     $("mapping-rows").innerHTML =
@@ -126,8 +132,8 @@ export function renderCustomMapping(headers, customConfig) {
   }
 
   const criteriaHint = customConfig.criteria.length
-    ? '<p class="muted">Kriteria awal memakai padanan istilah beasiswa Indonesia yang dikenali dari header CSV. Kolom sumber tetap mengikuti nama aslinya di file.</p>'
-    : '<p class="muted">Belum ditemukan kolom numerik yang cocok dengan kriteria umum beasiswa Indonesia. Tambahkan kriteria manual jika dataset Anda memakai nama kolom lain.</p>';
+    ? '<p class="muted">Kriteria SAW yang dipilih pengguna dari kolom numerik CSV.</p>'
+    : '<p class="muted">Pilih kolom yang ingin dinilai sebagai kriteria SAW. Belum ada kriteria yang dipilih.</p>';
 
   const rowsHTML = customConfig.criteria
     .map((criterion, index) => {
@@ -135,7 +141,7 @@ export function renderCustomMapping(headers, customConfig) {
       return `<tr>
         <td>
           <select data-field="column" data-i="${index}">
-            ${buildHeaderOptions(headers, criterion.column)}
+            ${buildHeaderOptions(criterionColumns, criterion.column)}
           </select>
         </td>
         <td>
@@ -153,12 +159,12 @@ export function renderCustomMapping(headers, customConfig) {
             }>Cost</option>
           </select>
         </td>
-        <td>
+      <td>
           <button type="button" class="btn-sm" data-action="remove-criterion" data-i="${index}"${
         canDelete ? "" : " disabled"
       }>Hapus</button>
         </td>
-      </tr>`;
+      </tr>${criterion.valueMap && Object.keys(criterion.valueMap).length ? `<tr><td colspan="4"><span class="muted">Skor kategori (${criterion.type === "cost" ? "Cost" : "Benefit"}): </span>${Object.entries(criterion.valueMap).map(([category, score]) => `<label>${escapeHTML(category)} <input type="number" step="any" data-category-criterion="${index}" data-category="${escapeHTML(category)}" value="${escapeHTML(score)}" style="width:90px"></label> `).join("")}</td></tr>` : ""}`;
     })
     .join("");
 

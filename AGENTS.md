@@ -58,7 +58,8 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
    - **Fase 3 (Selesai)**: Mode Custom mengeluarkan baris dengan nilai kriteria kosong/non-angka atau Cost negatif, melaporkan masalah data, menganggap Cost `0` sebagai nilai terbaik, dan menyediakan pemilihan kolom identitas/tie-breaker serta urutan.
    - **Fase 4 (Selesai)**: Konfigurasi analisis disimpan di `localStorage`, diekspor/diimpor sebagai JSON setelah validasi kolom, dan hasil CSV memuat identitas serta nilai setiap kriteria.
    - **Fase 5 (Selesai)**: Parser CSV mendukung kutip/escape, delimiter dan baris baru di field; deteksi preset memverifikasi seluruh kolom yang dipakai; uji regresi mandiri tersedia di `tests/regression.mjs`.
-   - **Fase 6 (Selesai)**: Filter lama `Enrolled`/`Scholarship holder` diganti filter berbasis kolom dengan saran istilah beasiswa Indonesia; kriteria awal Mode Custom hanya memakai padanan Indonesia yang dikenali, bukan kolom numerik acak. Preset akademik dipertahankan sebagai adaptor perhitungan.
+   - **Fase 6 (Selesai)**: Filter berbasis kolom memakai saran istilah beasiswa Indonesia.
+   - **Fase 7 (Berjalan)**: Dataset publik kelayakan beasiswa menjadi `data.csv`; Mode Custom meminta pengguna memilih kolom kriteria secara manual, membagi bobot awal rata, dan mengizinkan bobot diedit. Kolom kategori dipetakan ke skor angka per kategori sebelum SAW.
 
 ---
 

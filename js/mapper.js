@@ -107,31 +107,35 @@ export function buildBalancedWeights(count) {
  * }}
  */
 export function createDefaultCustomConfig(headers, rows) {
-  const numericColumns = new Set(detectNumericColumns(headers, rows).map(header => header.toLocaleLowerCase("id-ID")));
-  const mapped = INDONESIAN_CRITERIA.flatMap(item => {
-    const column = headers.find(header => item.aliases.includes(header.trim().toLocaleLowerCase("id-ID")) && numericColumns.has(header.toLocaleLowerCase("id-ID")));
-    return column ? [{ column, label: item.label, type: item.label === "Penghasilan orang tua" ? "cost" : "benefit" }] : [];
-  }).slice(0, MAX_AUTO_CRITERIA);
-
-  const weights = buildBalancedWeights(mapped.length);
-  const criteria = mapped.map((item, index) => ({
-    id: `custom_${index + 1}`,
-    column: item.column,
-    label: item.label,
-    type: item.type,
-    weight: weights[index],
-    display: "raw",
-  }));
-
   const identityCandidate = headers.find((header) =>
-    /^(nama|name|nim|npm|nis|id|kode)$/i.test(header.trim())
+    /^(no|nomor|nama|name|nim|npm|nis|id|kode)$/i.test(header.trim())
   );
 
   return {
     identityColumn: identityCandidate || "",
-    criteria,
+    criteria: [],
     filters: [],
   };
+}
+
+export function getNumericCriterionColumns(headers, rows) {
+  const identity = headers.find(header => /^(no|nomor|nama|name|nim|npm|nis|id|kode)$/i.test(header.trim()));
+  return detectNumericColumns(headers, rows).filter(header => header !== identity);
+}
+
+export function getCriterionColumns(headers, rows) {
+  const identity = headers.find(header => /^(no|nomor|nama|name|nim|npm|nis|id|kode)$/i.test(header.trim()));
+  return headers.filter(header => header !== identity && rows.some(row => String(row[header] ?? "").trim() !== ""));
+}
+
+export function getCriterionDefaults(column, rows = []) {
+  const key = column.trim().toLocaleLowerCase("id-ID");
+  const known = INDONESIAN_CRITERIA.find(item => item.aliases.includes(key));
+  const label = known?.label || column.replace(/[_-]+/g, " ").replace(/\b\w/g, char => char.toLocaleUpperCase("id-ID"));
+  const type = /pendapatan|penghasilan|biaya|cost/i.test(`${column} ${label}`) ? "cost" : "benefit";
+  const numeric = detectNumericColumns([column], rows).includes(column);
+  const categories = numeric ? [] : [...new Set(rows.map(row => String(row[column] ?? "").trim()).filter(Boolean))];
+  return { label, type, valueMap: Object.fromEntries(categories.map(value => [value, ""])) };
 }
 
 /**
@@ -205,7 +209,9 @@ export function adaptCustomCandidates(rows, customConfig) {
       ? String(row[identityColumn] ?? "").trim()
       : "";
     const values = Object.fromEntries(criteria.map((criterion) => {
-        const parsed = parseNumericValue(row[criterion.column]);
+        const raw = row[criterion.column];
+        const direct = parseNumericValue(raw);
+        const parsed = Number.isFinite(direct) ? direct : parseNumericValue(criterion.valueMap?.[String(raw ?? "").trim()]);
         if (!Number.isFinite(parsed)) issues.push(`Baris ${row.id}: nilai “${criterion.column}” kosong atau bukan angka.`);
         else if (criterion.type === "cost" && parsed < 0) issues.push(`Baris ${row.id}: nilai cost “${criterion.column}” negatif.`);
         return [criterion.id, parsed];

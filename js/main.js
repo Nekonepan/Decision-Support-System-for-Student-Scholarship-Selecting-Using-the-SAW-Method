@@ -3,7 +3,10 @@ import {
   applyDynamicFilters,
   adaptCustomCandidates,
   createDefaultCustomConfig,
+  getCriterionDefaults,
   getIndonesianFilterSuggestions,
+  getCriterionColumns,
+  buildBalancedWeights,
 } from "./mapper.js";
 import { ACADEMIC_PRESET, matchesPreset } from "./presets.js";
 import { calculateSAW } from "./saw.js";
@@ -19,6 +22,7 @@ import {
 } from "./ui.js";
 
 let nextCustomId = 100;
+const CONFIG_STORAGE_KEY = "saw-scholarship-config-manual-v4";
 
 const state = {
   mode: "preset",
@@ -63,8 +67,9 @@ function renderCalculation() {
   );
   state.rank = result.rank;
   state.candidates = candidates;
-  if (state.headers.length) try { localStorage.setItem("saw-scholarship-config", JSON.stringify(getConfiguration())); } catch { $("config-message").textContent = "Konfigurasi tidak dapat disimpan di browser ini."; }
-  if (isCustom) $("data-validation").textContent = adapted.issues.length
+  if (state.headers.length) try { localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(getConfiguration())); } catch { $("config-message").textContent = "Konfigurasi tidak dapat disimpan di browser ini."; }
+  if (isCustom && !criteria.length) $("data-validation").textContent = "Pilih minimal satu kolom angka sebagai kriteria SAW untuk menghitung peringkat.";
+  else if (isCustom) $("data-validation").textContent = adapted.issues.length
     ? `${adapted.issues.length} nilai bermasalah; ${adapted.filteredCount - candidates.length} baris dikeluarkan. Contoh: ${adapted.issues.slice(0, 3).join(" ")}`
     : `${adapted.filteredCount} baris lolos validasi data.`;
 
@@ -79,11 +84,11 @@ function renderCalculation() {
 }
 
 function getConfiguration() {
-  return { version: 2, mode: state.mode, quota: Number($("kuota").value), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
+  return { version: 4, mode: state.mode, criteriaProfile: "manual-columns-v1", quota: Number($("kuota").value), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
 }
 
 function applyConfiguration(config) {
-  if (!config || config.version !== 2 || !["preset", "custom"].includes(config.mode)) throw new Error("Konfigurasi tersimpan berasal dari versi lama. Pengaturan awal Indonesia digunakan; simpan konfigurasi baru jika diperlukan.");
+  if (!config || config.version !== 4 || config.criteriaProfile !== "manual-columns-v1" || !["preset", "custom"].includes(config.mode)) throw new Error("Konfigurasi tersimpan berasal dari profil lama. Pilih kriteria secara manual.");
   const columns = (config.mode === "custom" ? [config.customConfig?.identityColumn, config.customConfig?.tieBreakerColumn, ...(config.customConfig?.criteria || []).map(c => c.column), ...(config.customConfig?.filters || []).map(f => f.column)] : []).filter(Boolean);
   if (columns.some(column => !state.headers.includes(column))) throw new Error("Konfigurasi merujuk kolom yang tidak ada pada CSV aktif.");
   if (config.mode === "preset" && !matchesPreset(state.headers, state.preset)) throw new Error("CSV aktif tidak cocok dengan Mode Preset.");
@@ -107,7 +112,7 @@ function renderAll({ refreshWeights = true } = {}) {
 
   renderDynamicFilters(state.headers, state.customConfig.filters, getIndonesianFilterSuggestions(state.headers));
   if (state.mode === "custom") {
-    renderCustomMapping(state.headers, state.customConfig);
+    renderCustomMapping(state.headers, state.customConfig, getCriterionColumns(state.headers, state.data), state.data);
   }
 
   if (refreshWeights) {
@@ -158,7 +163,7 @@ function loadCSVText(text) {
     state.mode = "custom";
   }
   try {
-    const saved = JSON.parse(localStorage.getItem("saw-scholarship-config") || "null");
+    const saved = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || "null");
     if (saved) applyConfiguration(saved);
   } catch { $("config-message").textContent = "Konfigurasi tersimpan tidak cocok dengan CSV ini; konfigurasi bawaan digunakan."; }
 
@@ -189,16 +194,20 @@ function bindEvents() {
   $("tie-order").onchange = (event) => { state.customConfig.tieBreakerOrder = event.target.value; renderCalculation(); };
 
   $("add-criterion").onclick = () => {
-    if (!state.headers.length) return;
-    const defaultCol = state.headers[0];
+    const column = $("criterion-column").value;
+    if (!column || state.customConfig.criteria.some(criterion => criterion.column === column)) return;
+    const defaults = getCriterionDefaults(column, state.data);
+    const index = state.customConfig.criteria.length;
     state.customConfig.criteria.push({
       id: `custom_${++nextCustomId}`,
-      column: defaultCol,
-      label: defaultCol,
-      type: "benefit",
-      weight: 0,
+      column,
+      label: defaults.label,
+      type: defaults.type,
+      valueMap: defaults.valueMap,
+      weight: buildBalancedWeights(index + 1)[index],
       display: "raw",
     });
+    state.customConfig.criteria.forEach((criterion, criterionIndex) => { criterion.weight = buildBalancedWeights(state.customConfig.criteria.length)[criterionIndex]; });
     renderAll();
   };
 
@@ -209,11 +218,8 @@ function bindEvents() {
     if (!criterion || !field) return;
 
     if (field === "column") {
-      const previousCol = criterion.column;
       criterion.column = event.target.value;
-      if (!criterion.label || criterion.label === previousCol) {
-        criterion.label = event.target.value;
-      }
+      Object.assign(criterion, getCriterionDefaults(event.target.value, state.data));
       renderAll();
     } else if (field === "label") {
       criterion.label = event.target.value.trim() || criterion.column;
@@ -225,12 +231,20 @@ function bindEvents() {
       renderCalculation();
     }
   };
+  $("mapping-rows").oninput = (event) => {
+    const index = event.target.dataset.categoryCriterion;
+    const category = event.target.dataset.category;
+    if (index === undefined || !category) return;
+    state.customConfig.criteria[index].valueMap[category] = event.target.value;
+    renderCalculation();
+  };
 
   $("mapping-rows").onclick = (event) => {
     if (event.target.dataset.action !== "remove-criterion") return;
     const index = Number(event.target.dataset.i);
     if (state.customConfig.criteria.length <= 1) return;
     state.customConfig.criteria.splice(index, 1);
+    state.customConfig.criteria.forEach((criterion, criterionIndex) => { criterion.weight = buildBalancedWeights(state.customConfig.criteria.length)[criterionIndex]; });
     renderAll();
   };
 

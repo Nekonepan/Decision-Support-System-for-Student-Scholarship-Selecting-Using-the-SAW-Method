@@ -14,14 +14,14 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
   - **Mode Custom (Column Mapping)**: Aktif otomatis untuk dataset dengan struktur kolom berbeda; pengguna dapat memilih kolom identitas, memetakan kolom CSV menjadi kriteria dinamis (`Benefit` atau `Cost`), serta menambah/menghapus kriteria langsung di UI.
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
 - **Filter Seleksi Beasiswa Indonesia**: Mengganti checkbox `Enrolled`/`Scholarship holder` dengan filter berbasis kolom CSV. Aplikasi memberi saran untuk Program Studi, Semester, Status Mahasiswa, IPK, Penghasilan Orang Tua, Jumlah Tanggungan, dan KIP/KKS/bantuan bila nama kolom yang sesuai ditemukan. Pengguna mengisi sendiri nilai dan operator (`=`, `≠`, `≥`, `≤`); tidak ada syarat yang diterapkan otomatis.
-- **Kriteria Mode Custom Indonesia**: Kriteria awal hanya dibuat dari padanan numerik yang dikenali seperti IPK, nilai akademik, SKS lulus, nilai seleksi masuk, penghasilan orang tua, tanggungan, dan prestasi. Kolom seperti GDP tidak otomatis dijadikan kriteria; kriteria manual tetap bisa ditambahkan untuk header dataset lain.
+- **Pemilihan Kriteria Manual**: Pengguna memilih kolom satu per satu sebagai kriteria SAW. Bobot awal otomatis dibagi rata (2 kriteria = 50% masing-masing; 4 = 25%), lalu tetap dapat diubah manual. Untuk kolom kategori teks, pengguna memberi skor angka pada setiap kategori.
 - **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
 - **Validasi Data Custom**: Baris dengan kriteria kosong, non-angka, atau nilai Cost negatif dikeluarkan dari peringkat dan ringkasan masalah ditampilkan.
 - **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
 - **Konfigurasi**: Pengaturan disimpan otomatis di `localStorage`, dapat diunduh sebagai JSON, dan dapat dimuat kembali setelah CSV yang sesuai dibuka.
-- Konfigurasi lama yang tersimpan sebelum pembaruan kriteria Indonesia tidak dipulihkan otomatis; setelah pembaruan, pengaturan baru akan disimpan dengan format versi terbaru.
+- Konfigurasi lama yang tersimpan sebelum profil kriteria Indonesia tidak dipulihkan otomatis; aplikasi memakai ruang penyimpanan baru untuk profil ini.
 - **Ekspor Hasil Lengkap**: CSV memuat peringkat, identitas, seluruh nilai kriteria, skor, dan status.
 - **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).
 
@@ -76,7 +76,7 @@ Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung d
    - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
    - `Curricular units 1st sem (approved)` & `Curricular units 2nd sem (approved)`
    - `Curricular units 1st sem (grade)` & `Curricular units 2nd sem (grade)`
-2. **Mode Custom (*Column Mapping*)** — aktif otomatis untuk file CSV dengan kolom apa pun di luar preset bawaan. Kolom numerik akan dideteksi sebagai saran awal kriteria, dan pengguna bebas menyesuaikan pemetaan kolom, tipe (`Benefit`/`Cost`), kolom identitas, serta filter dinamis.
+2. **Mode Custom (*Column Mapping*)** — aktif otomatis untuk file CSV di luar preset akademik. Pengguna memilih kolom numerik sebagai kriteria secara manual, menentukan tipe (`Benefit`/`Cost`), bobot, kolom identitas, serta filter dinamis.
 
 ### Output (`hasil_beasiswa.csv`)
 
@@ -140,7 +140,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 1. Buka aplikasi melalui browser.
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
 3. Aplikasi otomatis memilih **Mode Preset** (jika cocok dengan dataset akademik bawaan) atau **Mode Custom** (jika struktur kolom berbeda).
-4. Tambahkan filter dari saran Indonesia bila kolomnya tersedia, atau gunakan filter kolom lain. Pilih nilai dan operator yang sesuai dengan aturan beasiswa Anda. Pada **Mode Custom**, atur juga pemetaan kolom ke kriteria (`Benefit`/`Cost`) dan kolom identitas.
+4. Pada **Mode Custom**, pilih kolom lalu klik **Tambah sebagai kriteria SAW**. Bobot awal dibagi rata dan bisa diedit; pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk setiap kategori berdasarkan aturan program.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
 6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
 7. Klik **Unduh hasil lengkap (CSV)** untuk menyimpan peringkat dan seluruh nilai kriteria ke `hasil_beasiswa.csv`.
