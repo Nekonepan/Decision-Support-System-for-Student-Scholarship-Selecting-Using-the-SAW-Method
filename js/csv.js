@@ -1,13 +1,12 @@
-import { REQUIRED_COLUMNS } from "./config.js";
-
 /**
- * Parse a CSV string into an array of row objects with 1-based `id`.
+ * Parse a CSV string into headers and row objects with 1-based `id`.
  * Supports comma or semicolon delimiters and strips BOM and surrounding quotes.
  *
  * @param {string} text
- * @returns {{ ok: true, data: Array<Record<string, string | number>> } | { ok: false, error: string }}
+ * @param {string[]} [requiredColumns=[]]
+ * @returns {{ ok: true, headers: string[], data: Array<Record<string, string | number>> } | { ok: false, error: string }}
  */
-export function parseCSV(text) {
+export function parseCSV(text, requiredColumns = []) {
   const trimmed = text.replace(/^\uFEFF/, "").trim();
   if (!trimmed) {
     return {
@@ -22,7 +21,7 @@ export function parseCSV(text) {
     line.split(delimiter).map((value) => value.replace(/"/g, "").trim());
 
   const headers = splitLine(lines[0]);
-  const hasRequiredColumns = REQUIRED_COLUMNS.every((col) =>
+  const hasRequiredColumns = requiredColumns.every((col) =>
     headers.includes(col)
   );
   if (!hasRequiredColumns) {
@@ -40,13 +39,13 @@ export function parseCSV(text) {
     return { id: index + 1, ...row };
   });
 
-  return { ok: true, data };
+  return { ok: true, headers, data };
 }
 
 /**
  * Build CSV content from ranked SAW results.
  *
- * @param {Array<{ id: number, skor: number }>} rank
+ * @param {Array<{ id: string | number, skor: number }>} rank
  * @param {number} quota
  * @returns {string}
  */

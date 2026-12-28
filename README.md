@@ -22,7 +22,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 
 ## Metode SAW & Kriteria Penilaian
 
-Seluruh kriteria pada sistem ini bertipe **benefit** (semakin tinggi nilainya, semakin baik).
+Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit** maupun **cost** secara generik. Pada preset bawaan (`ACADEMIC_PRESET` di [js/presets.js](js/presets.js)), seluruh kriteria bertipe **benefit** (semakin tinggi nilainya, semakin baik).
 
 ### 1. Kriteria & Bobot Awal
 
@@ -37,11 +37,19 @@ Seluruh kriteria pada sistem ini bertipe **benefit** (semakin tinggi nilainya, s
 
 ### 2. Rumus Perhitungan
 
-1. **Normalisasi matriks keputusan** (tipe *benefit*):
+1. **Normalisasi matriks keputusan**:
 
-   $$r_{ij} = \frac{x_{ij}}{\max_i(x_{ij})}$$
+   - Untuk kriteria bertipe **benefit**:
 
-   *(Jika nilai maksimum suatu kriteria adalah `0`, pembagi otomatis menggunakan `1` untuk menghindari pembagian dengan nol.)*
+     $$r_{ij} = \frac{x_{ij}}{\max_i(x_{ij})}$$
+
+     *(Jika nilai maksimum suatu kriteria adalah `0`, hasil normalisasi bernilai `0` untuk menghindari pembagian dengan nol.)*
+
+   - Untuk kriteria bertipe **cost** (tersedia di mesin SAW generik):
+
+     $$r_{ij} = \frac{\min_i(x_{ij})}{x_{ij}}$$
+
+     *(Menggunakan nilai positif terkecil sebagai acuan $\min$; jika nilai kandidat $\le 0$, normalisasi diamankan agar tidak terjadi pembagian dengan nol.)*
 
 2. **Perhitungan skor preferensi akhir**:
 
@@ -88,10 +96,11 @@ peringkat,no_data,skor,status
 ├── css/
 │   └── style.css       # Gaya tampilan, tabel, dan tema terang/gelap
 ├── js/
-│   ├── config.js       # Definisi kriteria, bobot awal, kolom wajib, dan batas pratinjau
-│   ├── csv.js          # Parser CSV input serta generator & pengunduh CSV hasil
-│   ├── saw.js          # Validasi bobot, ekstraksi kriteria, normalisasi, dan ranking SAW
-│   ├── ui.js           # Fungsi rendering elemen DOM dan tabel HTML
+│   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
+│   ├── csv.js          # Parser CSV generik serta generator & pengunduh CSV hasil
+│   ├── presets.js      # Adaptor preset dataset bawaan (ACADEMIC_PRESET) ke model kandidat SAW
+│   ├── saw.js          # Mesin SAW generik (validasi bobot, normalisasi benefit & cost, ranking)
+│   ├── ui.js           # Fungsi rendering elemen DOM dan tabel HTML dinamis
 │   └── main.js         # State aplikasi, event listener, inisialisasi, dan auto-load data.csv
 ├── index.html          # Halaman utama aplikasi
 ├── LICENSE             # Lisensi MIT

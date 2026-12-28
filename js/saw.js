@@ -1,7 +1,8 @@
-import { CRITERIA } from "./config.js";
+import { WEIGHT_TOLERANCE } from "./config.js";
 
 /**
- * Validate criteria weights (must be non-negative and sum to 100) and normalize to [0, 1].
+ * Validate criteria weights (non-empty, finite, non-negative, sum to 100)
+ * and convert them to fractional weights in [0, 1].
  *
  * @param {number[]} weights
  * @returns {{ total: number, valid: boolean, normalizedWeights: number[] }}
@@ -9,72 +10,116 @@ import { CRITERIA } from "./config.js";
 export function validateWeights(weights) {
   const total = weights.reduce((sum, w) => sum + w, 0);
   const valid =
-    Math.abs(total - 100) < 1e-9 && weights.every((w) => w >= 0);
+    weights.length > 0 &&
+    Math.abs(total - 100) < WEIGHT_TOLERANCE &&
+    weights.every((w) => Number.isFinite(w) && w >= 0);
   const normalizedWeights = weights.map((w) => w / 100);
   return { total, valid, normalizedWeights };
 }
 
 /**
- * Extract the 4 benefit criteria values from a student data row.
+ * Compute normalization reference value for a single criterion across candidates.
  *
- * @param {Record<string, string | number>} row
- * @returns {number[]}
+ * @param {Array<{ values: Record<string, number> }>} candidates
+ * @param {{ id: string, type: "benefit" | "cost" }} criterion
+ * @returns {number}
  */
-export function extractCriteriaValues(row) {
-  const sumSemesters = (metric) =>
-    +row[`Curricular units 1st sem (${metric})`] +
-    +row[`Curricular units 2nd sem (${metric})`];
+function computeCriterionExtremum(candidates, criterion) {
+  const numericValues = candidates
+    .map((candidate) => Number(candidate.values[criterion.id]))
+    .filter((value) => Number.isFinite(value));
 
-  const enrolled = sumSemesters("enrolled");
-  const approved = sumSemesters("approved");
-  const avgGrade = sumSemesters("grade") / 2;
-  const approvalRatio = enrolled ? approved / enrolled : 0;
-  const admissionGrade = +row["Admission grade"];
+  if (criterion.type === "cost") {
+    // Use the smallest strictly positive value so a zero cost doesn't collapse
+    // all non-zero candidates to 0 during min / x normalization.
+    const positiveValues = numericValues.filter((value) => value > 0);
+    return positiveValues.length ? Math.min(...positiveValues) : 0;
+  }
 
-  return [avgGrade, approvalRatio, approved, admissionGrade];
+  return numericValues.reduce((max, value) => Math.max(max, value), 0);
 }
 
 /**
- * Filter candidate rows and compute SAW scores and ranking.
+ * Normalize a single criterion value for benefit or cost criteria.
+ * Guards against division by zero.
  *
- * @param {Array<Record<string, string | number>>} data
- * @param {number[]} weights
- * @param {{ enrolledOnly: boolean, noScholarshipOnly: boolean }} options
+ * @param {number} rawValue
+ * @param {number} extremum
+ * @param {"benefit" | "cost"} type
+ * @returns {number}
+ */
+function normalizeCriterionValue(rawValue, extremum, type) {
+  const value = Number.isFinite(rawValue) ? rawValue : 0;
+
+  if (type === "cost") {
+    if (extremum <= 0) return 0;
+    return value <= 0 ? 1 : extremum / value;
+  }
+
+  return extremum <= 0 ? 0 : value / extremum;
+}
+
+/**
+ * Run data-agnostic Simple Additive Weighting (SAW) scoring and ranking.
+ *
+ * @param {Array<{ id: string | number, values: Record<string, number> }>} candidates
+ * @param {Array<{ id: string, label?: string, type: "benefit" | "cost", weight: number }>} criteria
+ * @param {{ tieBreakerId?: string | null, tieBreakerOrder?: "asc" | "desc" }} [options]
  * @returns {{
  *   totalWeight: number,
  *   isValidWeight: boolean,
  *   candidateCount: number,
- *   rank: Array<{ id: number, x: number[], skor: number }>
+ *   rank: Array<{ id: string | number, values: Record<string, number>, skor: number }>
  * }}
  */
-export function rankCandidates(data, weights, { enrolledOnly, noScholarshipOnly }) {
-  const { total, valid, normalizedWeights } = validateWeights(weights);
-
-  const candidates = data
-    .filter(
-      (row) =>
-        (!enrolledOnly || row.Target === "Enrolled") &&
-        (!noScholarshipOnly || +row["Scholarship holder"] === 0)
-    )
-    .map((row) => ({
-      id: row.id,
-      x: extractCriteriaValues(row),
-      skor: 0,
-    }));
-
-  const maxValues = CRITERIA.map(
-    (_, idx) => candidates.reduce((max, item) => Math.max(max, item.x[idx]), 0) || 1
+export function calculateSAW(
+  candidates,
+  criteria,
+  { tieBreakerId = null, tieBreakerOrder = "desc" } = {}
+) {
+  const { total, valid, normalizedWeights } = validateWeights(
+    criteria.map((criterion) => criterion.weight)
   );
 
-  for (const candidate of candidates) {
-    candidate.skor = candidate.x.reduce(
-      (acc, val, idx) => acc + (normalizedWeights[idx] * val) / maxValues[idx],
-      0
-    );
+  if (!candidates.length) {
+    return {
+      totalWeight: total,
+      isValidWeight: valid,
+      candidateCount: 0,
+      rank: [],
+    };
   }
 
+  const extrema = criteria.map((criterion) =>
+    computeCriterionExtremum(candidates, criterion)
+  );
+
+  const scored = candidates.map((candidate) => {
+    const score = criteria.reduce((acc, criterion, index) => {
+      const normalized = normalizeCriterionValue(
+        Number(candidate.values[criterion.id]),
+        extrema[index],
+        criterion.type
+      );
+      return acc + normalizedWeights[index] * normalized;
+    }, 0);
+
+    return {
+      id: candidate.id,
+      values: candidate.values,
+      skor: score,
+    };
+  });
+
   const rank = valid
-    ? candidates.sort((a, b) => b.skor - a.skor || b.x[3] - a.x[3])
+    ? scored.sort((a, b) => {
+        const diff = b.skor - a.skor;
+        if (diff !== 0) return diff;
+        if (!tieBreakerId) return 0;
+        const aVal = Number(a.values[tieBreakerId]) || 0;
+        const bVal = Number(b.values[tieBreakerId]) || 0;
+        return tieBreakerOrder === "asc" ? aVal - bVal : bVal - aVal;
+      })
     : [];
 
   return {

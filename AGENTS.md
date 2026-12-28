@@ -21,10 +21,11 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 ├── css/
 │   └── style.css       # Styling global, tabel, dan dukungan tema terang/gelap
 ├── js/
-│   ├── config.js       # Konfigurasi kriteria default, bobot awal, kolom wajib, batas pratinjau
-│   ├── csv.js          # Parser CSV (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
-│   ├── saw.js          # Logika inti SAW (validasi bobot, ekstraksi kriteria, normalisasi, ranking)
-│   ├── ui.js           # Fungsi rendering DOM murni (tabel bobot, status, info, tabel hasil)
+│   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
+│   ├── csv.js          # Parser CSV generik (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
+│   ├── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) ke format kandidat generik
+│   ├── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
+│   ├── ui.js           # Fungsi rendering DOM murni (tabel bobot, status, info, tabel hasil dinamis)
 │   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
 ├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
 ├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
@@ -49,8 +50,8 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
    - **Mode Custom (Column Mapping)**: Sediakan jalur pemetaan kolom di sisi UI/adaptor agar file CSV dengan struktur kolom berbeda dapat dipetakan ke kriteria SAW tanpa mengubah kode inti.
 
 3. **Roadmap Bertahap yang Direkomendasikan**
-   - **Fase 1**: Pisahkan ekstraksi dataset bawaan ke modul preset/adaptor dan ubah `js/saw.js` menjadi mesin generik (`benefit` & `cost`).
-   - **Fase 2**: Tambahkan UI *column mapping* dan filter dinamis setelah CSV dibaca.
+   - **Fase 1 (Selesai)**: Pisahkan ekstraksi dataset bawaan ke `js/presets.js` (`ACADEMIC_PRESET`) dan ubah `js/saw.js` menjadi mesin generik (`calculateSAW` dengan dukungan `benefit` & `cost`, pengaman pembagian nol, serta *tie-breaker* terkonfigurasi).
+   - **Fase 2 (Berikutnya)**: Tambahkan UI *column mapping* dan filter dinamis setelah CSV dibaca.
    - **Fase 3**: Perkuat validasi data kotor (nilai kosong/non-angka), pengaman nilai `0` pada kriteria *cost*, dan pemilihan kolom identitas/*tie-breaker*.
    - **Fase 4**: Tambahkan simpan/muat konfigurasi (JSON/`localStorage`) serta ekspor CSV lengkap dengan kolom identitas dan nilai kriteria.
 
