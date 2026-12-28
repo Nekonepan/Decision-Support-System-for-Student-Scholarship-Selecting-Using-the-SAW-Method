@@ -13,9 +13,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
   - **Mode Preset (Akademik)**: Aktif otomatis jika file CSV sesuai dengan format dataset akademik bawaan.
   - **Mode Custom (Column Mapping)**: Aktif otomatis untuk dataset dengan struktur kolom berbeda; pengguna dapat memilih kolom identitas, memetakan kolom CSV menjadi kriteria dinamis (`Benefit` atau `Cost`), serta menambah/menghapus kriteria langsung di UI.
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
-- **Filter Kandidat Preset & Filter Dinamis**:
-  - Pada Mode Preset: menyaring mahasiswa berstatus `Enrolled` dan yang belum pernah menerima beasiswa (`Scholarship holder = 0`).
-  - Pada Mode Custom: mendukung penambahan aturan filter dinamis berdasarkan kolom CSV dengan operator `=`, `≠`, `≥`, dan `≤`.
+- **Filter Seleksi Beasiswa Indonesia**: Mengganti checkbox `Enrolled`/`Scholarship holder` dengan filter berbasis kolom CSV. Aplikasi memberi saran untuk Program Studi, Semester, Status Mahasiswa, IPK, Penghasilan Orang Tua, Jumlah Tanggungan, dan KIP/KKS/bantuan bila nama kolom yang sesuai ditemukan. Pengguna mengisi sendiri nilai dan operator (`=`, `≠`, `≥`, `≤`); tidak ada syarat yang diterapkan otomatis.
 - **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
 - **Validasi Data Custom**: Baris dengan kriteria kosong, non-angka, atau nilai Cost negatif dikeluarkan dari peringkat dan ringkasan masalah ditampilkan.
 - **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.
@@ -72,9 +70,7 @@ Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit*
 
 Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung dua skema input:
 
-1. **Mode Preset (`ACADEMIC_PRESET`)** — aktif otomatis bila header memiliki seluruh kolom yang digunakan filter dan perhitungan, termasuk `Admission grade`, `Target`, `Scholarship holder`, serta kolom semester untuk `enrolled`, `approved`, dan `grade`:
-   - `Target` — bernilai `"Enrolled"` untuk mahasiswa aktif
-   - `Scholarship holder` — bernilai `0` jika belum menerima beasiswa
+1. **Mode Preset (`ACADEMIC_PRESET`)** — adaptor perhitungan akademik aktif otomatis bila header memiliki `Admission grade` serta kolom semester untuk `enrolled`, `approved`, dan `grade`. Filter seleksi tidak lagi bergantung pada `Target` atau `Scholarship holder`.
    - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
    - `Curricular units 1st sem (approved)` & `Curricular units 2nd sem (approved)`
    - `Curricular units 1st sem (grade)` & `Curricular units 2nd sem (grade)`
@@ -142,7 +138,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 1. Buka aplikasi melalui browser.
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
 3. Aplikasi otomatis memilih **Mode Preset** (jika cocok dengan dataset akademik bawaan) atau **Mode Custom** (jika struktur kolom berbeda).
-4. Pada **Mode Custom**, pilih kolom identitas (opsional), atur pemetaan kolom ke kriteria (`Benefit`/`Cost`), dan tambahkan filter dinamis bila diperlukan. Pada **Mode Preset**, gunakan checkbox filter status dan penerima beasiswa.
+4. Tambahkan filter dari saran Indonesia bila kolomnya tersedia, atau gunakan filter kolom lain. Pilih nilai dan operator yang sesuai dengan aturan beasiswa Anda. Pada **Mode Custom**, atur juga pemetaan kolom ke kriteria (`Benefit`/`Cost`) dan kolom identitas.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
 6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
 7. Klik **Unduh hasil lengkap (CSV)** untuk menyimpan peringkat dan seluruh nilai kriteria ke `hasil_beasiswa.csv`.

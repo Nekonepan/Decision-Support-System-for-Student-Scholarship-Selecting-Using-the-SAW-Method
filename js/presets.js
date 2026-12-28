@@ -23,7 +23,7 @@ export const ACADEMIC_PRESET = {
   id: "academic-default",
   name: "Dataset Akademik Bawaan",
   requiredColumns: [
-    "Admission grade", "Target", "Scholarship holder",
+    "Admission grade",
     "Curricular units 1st sem (enrolled)", "Curricular units 2nd sem (enrolled)",
     "Curricular units 1st sem (approved)", "Curricular units 2nd sem (approved)",
     "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)",

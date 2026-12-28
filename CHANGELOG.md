@@ -8,6 +8,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Diubah
+- **Filter Indonesia**: Menghapus filter bawaan `Enrolled` dan `Scholarship holder`; menggantinya dengan saran filter berbasis kolom Indonesia (prodi, semester, status, IPK, penghasilan, tanggungan, bantuan) yang hanya ditawarkan jika kolom cocok ada. Preset akademik tetap menghitung nilai, tetapi tidak menerapkan filter internasional otomatis. Tujuan: menyesuaikan seleksi dengan konteks pengguna Indonesia tanpa memaksakan syarat universal. File terdampak: `index.html`, `js/main.js`, `js/ui.js`, `js/mapper.js`, `js/presets.js`, `README.md`, `AGENTS.md`, `tests/regression.mjs`.
+
 ### Diperbaiki
 - **Fase 5**: Parser CSV kini menangani field berpetik, kutip ganda, delimiter dan baris baru di dalam field serta melaporkan kutip tak berpasangan. Deteksi preset memvalidasi seluruh kolom yang dibutuhkan adaptor. Tujuan: mencegah data salah terbaca dan preset gagal karena kolom hilang. File terdampak: `js/csv.js`, `js/presets.js`, `tests/regression.mjs`, `README.md`, `AGENTS.md`.
 

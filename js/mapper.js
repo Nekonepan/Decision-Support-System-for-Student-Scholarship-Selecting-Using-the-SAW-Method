@@ -5,6 +5,25 @@
 const SAMPLE_SIZE = 10;
 const MAX_AUTO_CRITERIA = 4;
 
+const INDONESIAN_FILTER_FIELDS = [
+  { label: "Program studi", aliases: ["program studi", "prodi", "jurusan"] },
+  { label: "Semester", aliases: ["semester", "semester aktif"] },
+  { label: "Status mahasiswa", aliases: ["status mahasiswa", "status kuliah", "status"] },
+  { label: "IPK", aliases: ["ipk", "indeks prestasi kumulatif"] },
+  { label: "Penghasilan orang tua", aliases: ["penghasilan orang tua", "pendapatan orang tua", "penghasilan ortu"] },
+  { label: "Jumlah tanggungan", aliases: ["jumlah tanggungan", "tanggungan keluarga", "jumlah saudara tanggungan"] },
+  { label: "Status KIP/KKS/bantuan", aliases: ["kip", "kip kuliah", "kks", "penerima bantuan", "status bantuan"] },
+];
+
+/** Return Indonesian scholarship filter suggestions only when matching CSV columns exist. */
+export function getIndonesianFilterSuggestions(headers) {
+  const normalized = headers.map(header => ({ header, key: header.trim().toLocaleLowerCase("id-ID") }));
+  return INDONESIAN_FILTER_FIELDS.flatMap(field => {
+    const match = normalized.find(item => field.aliases.includes(item.key));
+    return match ? [{ label: field.label, column: match.header }] : [];
+  });
+}
+
 /**
  * Parse a raw cell value into a finite number, supporting comma decimals (e.g. "3,75").
  *

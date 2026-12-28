@@ -1,7 +1,9 @@
 import { buildResultCSV, downloadCSV, parseCSV } from "./csv.js";
 import {
+  applyDynamicFilters,
   adaptCustomCandidates,
   createDefaultCustomConfig,
+  getIndonesianFilterSuggestions,
 } from "./mapper.js";
 import { ACADEMIC_PRESET, matchesPreset } from "./presets.js";
 import { calculateSAW } from "./saw.js";
@@ -41,20 +43,13 @@ function getActiveCriteria() {
     : state.presetCriteria;
 }
 
-function getPresetFilterOptions() {
-  return {
-    enrolledOnly: $("aktif").checked,
-    noScholarshipOnly: $("belum").checked,
-  };
-}
-
 function renderCalculation() {
   const quota = +$("kuota").value;
   const criteria = getActiveCriteria();
   const isCustom = state.mode === "custom";
 
   const adapted = isCustom ? adaptCustomCandidates(state.data, state.customConfig) : null;
-  const candidates = isCustom ? adapted.candidates : state.preset.adaptCandidates(state.data, getPresetFilterOptions());
+  const candidates = isCustom ? adapted.candidates : state.preset.adaptCandidates(applyDynamicFilters(state.data, state.customConfig.filters), { enrolledOnly: false, noScholarshipOnly: false });
 
   const result = calculateSAW(
     candidates,
@@ -84,7 +79,7 @@ function renderCalculation() {
 }
 
 function getConfiguration() {
-  return { version: 1, mode: state.mode, quota: Number($("kuota").value), presetFilters: getPresetFilterOptions(), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
+  return { version: 1, mode: state.mode, quota: Number($("kuota").value), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
 }
 
 function applyConfiguration(config) {
@@ -95,8 +90,6 @@ function applyConfiguration(config) {
   if (!Array.isArray(config.presetCriteria) || !Array.isArray(config.customConfig?.criteria) || config.customConfig.criteria.some(c => !["benefit", "cost"].includes(c.type) || !Number.isFinite(Number(c.weight)))) throw new Error("Struktur kriteria atau bobot tidak valid.");
   state.mode = config.mode; state.presetCriteria = config.presetCriteria; state.customConfig = config.customConfig;
   $("kuota").value = Number.isFinite(Number(config.quota)) && Number(config.quota) > 0 ? Number(config.quota) : 50;
-  $("aktif").checked = config.presetFilters?.enrolledOnly ?? true;
-  $("belum").checked = config.presetFilters?.noScholarshipOnly ?? true;
   renderAll();
 }
 
@@ -112,9 +105,9 @@ function renderAll({ refreshWeights = true } = {}) {
     presetCompatible,
   });
 
+  renderDynamicFilters(state.headers, state.customConfig.filters, getIndonesianFilterSuggestions(state.headers));
   if (state.mode === "custom") {
     renderCustomMapping(state.headers, state.customConfig);
-    renderDynamicFilters(state.headers, state.customConfig.filters);
   }
 
   if (refreshWeights) {
@@ -157,12 +150,12 @@ function loadCSVText(text) {
 
   state.headers = parsed.headers;
   state.data = parsed.data;
+  state.customConfig = createDefaultCustomConfig(parsed.headers, parsed.data);
 
   if (matchesPreset(parsed.headers, state.preset)) {
     state.mode = "preset";
   } else {
     state.mode = "custom";
-    state.customConfig = createDefaultCustomConfig(parsed.headers, parsed.data);
   }
   try {
     const saved = JSON.parse(localStorage.getItem("saw-scholarship-config") || "null");
@@ -249,7 +242,13 @@ function bindEvents() {
       operator: "eq",
       value: "",
     });
-    renderDynamicFilters(state.headers, state.customConfig.filters);
+    renderDynamicFilters(state.headers, state.customConfig.filters, getIndonesianFilterSuggestions(state.headers));
+  };
+  $("add-filter-template").onclick = () => {
+    const column = $("filter-template").value;
+    if (!column) return;
+    state.customConfig.filters.push({ id: `filter_${++nextCustomId}`, column, operator: "eq", value: "" });
+    renderDynamicFilters(state.headers, state.customConfig.filters, getIndonesianFilterSuggestions(state.headers));
   };
 
   const handleFilterUpdate = (event) => {
@@ -269,7 +268,7 @@ function bindEvents() {
     if (event.target.dataset.action !== "remove-filter") return;
     const index = Number(event.target.dataset.i);
     state.customConfig.filters.splice(index, 1);
-    renderDynamicFilters(state.headers, state.customConfig.filters);
+    renderDynamicFilters(state.headers, state.customConfig.filters, getIndonesianFilterSuggestions(state.headers));
     renderCalculation();
   };
 
@@ -282,7 +281,7 @@ function bindEvents() {
     }
   };
 
-  ["aktif", "belum", "kuota"].forEach((id) => {
+  ["kuota"].forEach((id) => {
     $(id).onchange = renderCalculation;
   });
 

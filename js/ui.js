@@ -82,8 +82,7 @@ export function renderModeUI({ mode, hasData, presetCompatible }) {
   $("mode-preset").classList.toggle("active", !isCustom);
   $("mode-custom").classList.toggle("active", isCustom);
 
-  $("preset-filters").hidden = isCustom;
-  $("custom-filters").hidden = !isCustom;
+  $("custom-filters").hidden = !hasData;
   $("mapping-section").hidden = !isCustom;
 
   if (hasData && !presetCompatible) {
@@ -94,7 +93,7 @@ export function renderModeUI({ mode, hasData, presetCompatible }) {
       "Mode Custom aktif: pilih kolom CSV, tipe (Benefit/Cost), dan filter dinamis sesuai dataset.";
   } else {
     $("mode-note").textContent =
-      "Mode Preset aktif: menggunakan struktur dataset akademik bawaan.";
+      "Mode Preset aktif untuk perhitungan; filter seleksi mengikuti kolom Indonesia yang tersedia.";
   }
 
   $("bobot-desc").textContent = isCustom
@@ -171,7 +170,11 @@ export function renderCustomMapping(headers, customConfig) {
  * @param {string[]} headers
  * @param {Array<{ column: string, operator: "eq" | "neq" | "gte" | "lte", value: string }>} filters
  */
-export function renderDynamicFilters(headers, filters) {
+export function renderDynamicFilters(headers, filters, suggestions = []) {
+  $("filter-template").innerHTML = suggestions.length
+    ? suggestions.map(item => `<option value="${escapeHTML(item.column)}">${escapeHTML(item.label)} — ${escapeHTML(item.column)}</option>`).join("")
+    : '<option value="">Tidak ada kolom saran yang cocok</option>';
+  $("add-filter-template").disabled = !suggestions.length;
   if (!headers.length) {
     $("filter-rows").innerHTML = "";
     return;

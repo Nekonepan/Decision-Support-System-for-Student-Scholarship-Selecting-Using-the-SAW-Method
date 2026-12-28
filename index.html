@@ -21,17 +21,13 @@
   </div>
   <p id="mode-note" class="muted"></p>
 
-  <div id="preset-filters">
-    <p>
-      <label><input type="checkbox" id="aktif" checked> Hanya mahasiswa berstatus Enrolled</label><br>
-      <label><input type="checkbox" id="belum" checked> Hanya yang belum menerima beasiswa</label>
-    </p>
-  </div>
-
-  <div id="custom-filters" hidden>
-    <h2>Filter dinamis</h2>
+  <div id="custom-filters">
+    <h2>Filter seleksi beasiswa</h2>
+    <p class="muted">Saran mengikuti istilah yang umum pada data beasiswa Indonesia dan hanya muncul bila kolomnya tersedia.</p>
+    <label>Tambah dari saran Indonesia: <select id="filter-template"></select></label>
+    <button type="button" id="add-filter-template">Tambah</button>
     <div id="filter-rows"></div>
-    <p><button type="button" id="add-filter">+ Tambah Filter</button></p>
+    <p><button type="button" id="add-filter">+ Tambah filter kolom lain</button></p>
   </div>
 
   <p>
