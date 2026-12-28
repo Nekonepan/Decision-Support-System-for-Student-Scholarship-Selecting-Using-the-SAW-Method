@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPK Beasiswa Prestasi (SAW)</title>
+<style>
+:root{--bg:#f7f9fc;--fg:#14213d;--line:#cbd5e1;--acc:#1d4ed8;--ok:#dbeafe;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#e2e8f0;--line:#334155;--acc:#93c5fd;--ok:#1e3a5f}}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px}
+h1{font-size:1.6rem;line-height:1.2}h2{font-size:1.1rem;border-bottom:2px solid var(--acc);margin-top:28px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+input,select,button{font:inherit;padding:4px}select{max-width:100%}
+tr.ok{background:var(--ok)}#cr{font-weight:700}
+</style>
+</head>
+<body>
+<h1>SPK Penerima Beasiswa Prestasi dengan SAW</h1>
+<p>Pilih file data, atur bobot kriteria, lalu lihat peringkatnya.</p>
+<input type="file" id="file" accept=".csv">
+<p id="info">Belum ada data.</p>
+<p><label><input type="checkbox" id="aktif" checked> Hanya mahasiswa berstatus Enrolled</label><br>
+<label><input type="checkbox" id="belum" checked> Hanya yang belum menerima beasiswa</label><br>
+<label>Kuota <input type="number" id="kuota" value="50" min="1" style="width:80px"></label></p>
+
+<h2>Bobot kriteria (%)</h2>
+<p>Semua kriteria bertipe benefit (makin tinggi makin baik). Total bobot harus 100.</p>
+<div class="w"><table id="bobot"></table></div>
+<p id="cr"></p>
+
+<h2>Hasil peringkat</h2>
+<p><button id="unduh">Unduh hasil (CSV)</button></p>
+<div class="w"><table id="hasil"></table></div>
+
+<script>
+const K=["Rata-rata nilai","Rasio kelulusan MK","Jumlah MK lulus","Nilai masuk"];
+const B=[40,30,20,10];
+const $=id=>document.getElementById(id);
+let data=[],rank=[],W=[];
+
+function tabelBobot(){
+  $("bobot").innerHTML="<tr>"+K.map(k=>`<th>${k}</th>`).join("")+"</tr><tr>"+
+  B.map((b,i)=>`<td><input type="number" min="0" max="100" data-i="${i}" value="${b}" style="width:70px"></td>`).join("")+"</tr>";
+}
+function hitung(){
+  const t=B.reduce((a,b)=>a+b,0);
+  const sah=Math.abs(t-100)<1e-9&&B.every(b=>b>=0);
+  W=B.map(b=>b/100);
+  $("cr").textContent=`Total bobot = ${t}${sah?"":" (harus 100, tanpa nilai negatif)"}`;
+  peringkat(sah);
+}
+function peringkat(sah){
+  let c=data.filter(d=>(!$("aktif").checked||d.Target==="Enrolled")&&(!$("belum").checked||+d["Scholarship holder"]===0))
+  .map(d=>{
+    const s=x=>+d[`Curricular units 1st sem (${x})`] + +d[`Curricular units 2nd sem (${x})`];
+    return {id:d.id,x:[s("grade")/2, s("enrolled")?s("approved")/s("enrolled"):0, s("approved"), +d["Admission grade"]]};
+  });
+  const max=K.map((_,i)=>c.reduce((m,o)=>Math.max(m,o.x[i]),0)||1);
+  c.forEach(o=>o.skor=o.x.reduce((a,v,i)=>a+W[i]*v/max[i],0));
+  rank=sah?c.sort((a,b)=>b.skor-a.skor||b.x[3]-a.x[3]):[];
+  const q=+$("kuota").value;
+  if(data.length)$("info").textContent=`${data.length} baris dibaca, ${c.length} kandidat.`;
+  $("hasil").innerHTML="<tr><th>Peringkat</th><th>No. data</th>"+K.map(k=>`<th>${k}</th>`).join("")+"<th>Skor</th><th>Status</th></tr>"+
+  rank.slice(0,q+10).map((o,i)=>`<tr class="${i<q?"ok":""}"><td>${i+1}</td><td>${o.id}</td><td>${o.x[0].toFixed(2)}</td><td>${(o.x[1]*100).toFixed(1)}%</td><td>${o.x[2]}</td><td>${o.x[3]}</td><td>${o.skor.toFixed(4)}</td><td>${i<q?"Diterima":"Cadangan"}</td></tr>`).join("");
+}
+function baca(teks){
+  const baris=teks.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+  const p=baris[0].includes(";")?";":",";
+  const pecah=b=>b.split(p).map(v=>v.replace(/"/g,"").trim());
+  const h=pecah(baris[0]);
+  if(!h.includes("Admission grade")||!h.includes("Target")){$("info").textContent="Kolom tidak cocok. Pilih file data.csv yang benar.";return}
+  data=baris.slice(1).map((b,n)=>Object.assign({id:n+1},Object.fromEntries(pecah(b).map((v,i)=>[h[i],v]))));
+  hitung();
+}
+$("file").onchange=e=>e.target.files[0]&&e.target.files[0].text().then(baca);
+$("bobot").onchange=e=>{B[e.target.dataset.i]=+e.target.value;hitung()};
+["aktif","belum","kuota"].forEach(id=>$(id).onchange=hitung);
+$("unduh").onclick=()=>{
+  const t="peringkat,no_data,skor,status\n"+rank.map((o,i)=>`${i+1},${o.id},${o.skor.toFixed(4)},${i<+$("kuota").value?"Diterima":"Tidak"}`).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="hasil_beasiswa.csv";a.click();
+};
+tabelBobot();hitung();
+fetch("data.csv").then(r=>r.ok?r.text():null).then(t=>t&&baca(t)).catch(()=>{});
+</script>
+</body>
+</html>
