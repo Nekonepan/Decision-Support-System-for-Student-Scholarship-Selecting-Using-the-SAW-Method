@@ -1,13 +1,13 @@
-import { buildResultCSV, downloadCSV, parseCSV } from "./csv.js";
+import { buildResultCSV, downloadCSV, parseCSV } from "./core/csv.js";
 import {
   adaptCustomCandidates,
   buildBalancedWeights,
   createDefaultCustomConfig,
   getCriterionColumns,
   getCriterionDefaults,
-} from "./mapper.js";
-import { calculateSAW } from "./saw.js";
-import { initTheme } from "./theme.js";
+} from "./adapters/mapper.js";
+import { calculateSAW } from "./core/saw.js";
+import { initTheme } from "./ui/theme.js";
 import {
   $,
   renderCustomMapping,
@@ -17,7 +17,7 @@ import {
   renderValidationTone,
   renderWeightStatus,
   renderWeightTable,
-} from "./ui.js";
+} from "./ui/ui.js";
 
 let nextCustomId = 100;
 const state = { headers: [], data: [], customConfig: createDefaultCustomConfig([], []), rank: [] };
@@ -182,7 +182,7 @@ function init() {
   initTheme();
   bindEvents();
   renderAll();
-  fetch("data.csv")
+  fetch("data/data.csv")
     .then((response) => (response.ok ? response.text() : null))
     .then((text) => text && loadCSVText(text))
     .catch(() => {});

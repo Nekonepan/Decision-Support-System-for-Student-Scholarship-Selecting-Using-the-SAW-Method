@@ -1,4 +1,4 @@
-import { EXTRA_PREVIEW_ROWS } from "./config.js";
+import { EXTRA_PREVIEW_ROWS } from "../core/config.js";
 
 /**
  * Shortcut for document.getElementById.

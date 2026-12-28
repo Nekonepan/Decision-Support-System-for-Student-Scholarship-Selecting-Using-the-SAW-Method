@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { parseCSV, buildResultCSV } from "../js/csv.js";
-import { ACADEMIC_PRESET, matchesPreset } from "../js/presets.js";
-import { calculateSAW } from "../js/saw.js";
-import { adaptCustomCandidates, buildBalancedWeights, createDefaultCustomConfig, getCriterionColumns, getCriterionDefaults, getIndonesianFilterSuggestions, getNumericCriterionColumns } from "../js/mapper.js";
+import { parseCSV, buildResultCSV } from "../js/core/csv.js";
+import { ACADEMIC_PRESET, matchesPreset } from "../js/adapters/presets.js";
+import { calculateSAW } from "../js/core/saw.js";
+import { adaptCustomCandidates, buildBalancedWeights, createDefaultCustomConfig, getCriterionColumns, getCriterionDefaults, getIndonesianFilterSuggestions, getNumericCriterionColumns } from "../js/adapters/mapper.js";
 
 const parsed = parseCSV('Nama;Catatan;Nilai\r\n"A; B";"baris satu\nbaris dua";10\r\nC;"kutip ""ganda""";8');
 assert.equal(parsed.ok, true);

@@ -1448,27 +1448,6 @@ tr.ok .score-bar span {
   gap: 6px;
 }
 
-/* Legacy utility classes retained for compatibility */
-.mode-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 4px;
-}
-
-.mode-switch button.active {
-  border: 2px solid var(--acc);
-  font-weight: 700;
-}
-
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
 /* Responsive */
 @media (max-width: 760px) {
   .nav-inner {

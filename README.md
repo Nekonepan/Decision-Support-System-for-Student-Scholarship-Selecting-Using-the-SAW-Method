@@ -9,7 +9,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 ## Fitur Utama
 
 - **Impor CSV**: Mendukung koma/titik koma, BOM UTF-8, field berpetik, delimiter di dalam field, dan baris baru dalam field. Dataset publik proyek dimuat otomatis.
-- **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
+- **Auto-load Dataset**: Jika file `data/data.csv` tersedia di proyek, aplikasi otomatis memuatnya saat halaman dibuka.
 - **Pemilihan Kriteria Manual**: Pengguna memilih kolom yang akan dinilai. Untuk kategori teks, pengguna memberi skor angka per kategori.
 - **Bobot SAW**: Bobot dibagi rata setiap kriteria ditambah/dihapus, dan dapat diedit manual. Total akhir harus 100%.
 - **Skor awal status rumah**: Skor contoh Benefit `Milik Sendiri = 1`, `Mengontrak = 2`, `Menumpang = 3`; pengguna dapat mengedit nilai tersebut.
@@ -23,7 +23,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 
 ## Metode SAW & Kriteria Penilaian
 
-Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit** maupun **cost** secara generik. Pada preset bawaan (`ACADEMIC_PRESET` di [js/presets.js](js/presets.js)), seluruh kriteria bertipe **benefit** (semakin tinggi nilainya, semakin baik).
+Mesin inti SAW pada [js/core/saw.js](js/core/saw.js) mendukung kriteria bertipe **benefit** maupun **cost** secara generik. Pada preset bawaan (`ACADEMIC_PRESET` di [js/adapters/presets.js](js/adapters/presets.js)), seluruh kriteria bertipe **benefit** (semakin tinggi nilainya, semakin baik).
 
 ### 1. Kriteria & Bobot Awal
 
@@ -62,7 +62,7 @@ Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit*
 
 ## Format Data CSV
 
-### Input (`data.csv` atau file unggahan pengguna)
+### Input (`data/data.csv` atau file unggahan pengguna)
 
 Parser mendeteksi delimiter `;` atau `,`. Dataset bawaan memiliki 300 baris dan kolom `No`, `Pendapatan_Orang_Tua`, `Jumlah_Tanggungan`, `Nilai_Rapor`, `Status_Kepemilikan_Rumah`, dan `Daya_Listrik`. Kolom angka dapat dipilih langsung; kolom status rumah perlu dipetakan ke skor angka per kategori sebelum dihitung.
 
@@ -89,22 +89,26 @@ Uji regresi fungsi murni dapat dijalankan dengan `node tests/regression.mjs`.
 ├── css/
 │   ├── style.css       # Gaya global, navbar, tombol tema, tabel aplikasi, dan palet terang/gelap
 │   └── pages.css       # Gaya & animasi untuk landing page dan halaman panduan
+├── data/
+│   └── data.csv        # Dataset contoh bawaan (300 baris)
 ├── js/
-│   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
-│   ├── csv.js          # Parser CSV generik serta generator & pengunduh CSV hasil
-│   ├── landing.js      # Animasi scroll reveal dan penghitung angka untuk landing page & panduan
-│   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, pemetaan kolom, filter dinamis)
-│   ├── presets.js      # Adaptor preset dataset bawaan (ACADEMIC_PRESET) & deteksi kecocokan header
-│   ├── saw.js          # Mesin SAW generik (validasi bobot, normalisasi benefit & cost, ranking)
-│   ├── theme.js        # Pengaturan tema terang/gelap (localStorage + preferensi sistem) & menu mobile
-│   ├── ui.js           # Fungsi rendering elemen DOM dan tabel HTML dinamis
-│   └── main.js         # State aplikasi, event listener, inisialisasi, dan auto-load data.csv
+│   ├── core/
+│   │   ├── config.js   # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
+│   │   ├── csv.js      # Parser CSV generik serta generator & pengunduh CSV hasil
+│   │   └── saw.js      # Mesin SAW generik (validasi bobot, normalisasi benefit & cost, ranking)
+│   ├── adapters/
+│   │   ├── mapper.js   # Adaptor mode custom (deteksi kolom numerik, pemetaan kolom, filter dinamis)
+│   │   └── presets.js  # Adaptor preset dataset bawaan (ACADEMIC_PRESET) & deteksi kecocokan header
+│   ├── ui/
+│   │   ├── landing.js  # Animasi scroll reveal dan penghitung angka untuk landing page & panduan
+│   │   ├── theme.js    # Pengaturan tema terang/gelap (localStorage + preferensi sistem) & menu mobile
+│   │   └── ui.js       # Fungsi rendering elemen DOM dan tabel HTML dinamis
+│   └── main.js         # State aplikasi, event listener, inisialisasi, dan auto-load data/data.csv
 ├── tests/
 │   └── regression.mjs  # Uji regresi fungsi murni tanpa dependensi eksternal
 ├── index.html          # Landing page (informasi proyek, tujuan, fungsi, dan animasi)
 ├── app.html            # Halaman utama aplikasi SPK seleksi beasiswa SAW
 ├── panduan.html        # Halaman panduan, rumus SAW, format CSV, dan FAQ
-├── data.csv            # Dataset contoh bawaan (300 baris)
 ├── LICENSE             # Lisensi MIT
 └── README.md           # Dokumentasi proyek
 ```
@@ -113,7 +117,7 @@ Uji regresi fungsi murni dapat dijalankan dengan `node tests/regression.mjs`.
 
 ## Menjalankan Secara Lokal
 
-Karena aplikasi menggunakan **ES Modules** (`<script type="module">`) dan `fetch("data.csv")`, jalankan aplikasi melalui server HTTP lokal (bukan membuka `index.html` langsung dengan protokol `file://`).
+Karena aplikasi menggunakan **ES Modules** (`<script type="module">`) dan `fetch("data/data.csv")`, jalankan aplikasi melalui server HTTP lokal (bukan membuka `index.html` langsung dengan protokol `file://`).
 
 Contoh menggunakan Python:
 
@@ -134,7 +138,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 ## Cara Menggunakan
 
 1. Buka `index.html` melalui browser untuk melihat landing page, lalu klik **Mulai Seleksi Beasiswa** (atau buka langsung `app.html`).
-2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
+2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data/data.csv` di proyek agar termuat otomatis).
 3. Pilih kolom yang ingin dinilai lalu klik **Tambah sebagai kriteria SAW**. Pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk tiap kategori.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
 6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna hijau lembut dengan pil **Diterima** menandakan kandidat yang masuk kuota).
@@ -144,9 +148,9 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 
 ## Deployment (GitHub Pages / GitHub Actions)
 
-Proyek ini sepenuhnya statis dan menggunakan path relatif untuk seluruh aset (`css/style.css`, `js/main.js`, import antar-modul, dan `data.csv`). Untuk mendeploy via GitHub Actions ke GitHub Pages:
+Proyek ini sepenuhnya statis dan menggunakan path relatif untuk seluruh aset (`css/style.css`, `js/main.js`, import antar-modul, dan `data/data.csv`). Untuk mendeploy via GitHub Actions ke GitHub Pages:
 
-- Pastikan seluruh isi root repositori (`index.html`, `app.html`, `panduan.html`, `data.csv`, folder `css/`, dan folder `js/`) ikut diunggah sebagai artefak Pages.
+- Pastikan seluruh isi root repositori (`index.html`, `app.html`, `panduan.html`, folder `data/`, folder `css/`, dan folder `js/`) ikut diunggah sebagai artefak Pages.
 - Tidak diperlukan perintah instalasi paket ataupun proses *build*.
 
 ---

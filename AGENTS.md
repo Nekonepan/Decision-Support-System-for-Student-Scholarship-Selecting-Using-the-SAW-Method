@@ -17,29 +17,33 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 
 ```text
 .
-├── index.html          # Landing page (informasi proyek, tujuan, fungsi, dan animasi)
-├── app.html            # Aplikasi utama SPK seleksi beasiswa, memuat css/style.css dan js/main.js
-├── panduan.html        # Halaman panduan, rumus SAW, format CSV, dan FAQ
+├── index.html              # Landing page (informasi proyek, tujuan, fungsi, dan animasi)
+├── app.html                # Aplikasi utama SPK seleksi beasiswa, memuat css/style.css dan js/main.js
+├── panduan.html            # Halaman panduan, rumus SAW, format CSV, dan FAQ
 ├── css/
-│   ├── style.css       # Styling global, navbar, tema terang/gelap (Slate–Indigo–Teal), dan tabel aplikasi
-│   └── pages.css       # Styling & animasi landing page serta halaman panduan
+│   ├── style.css           # Styling global, navbar, tema terang/gelap (Slate–Indigo–Teal), dan tabel aplikasi
+│   └── pages.css           # Styling & animasi landing page serta halaman panduan
+├── data/
+│   └── data.csv            # Dataset contoh bawaan (300 baris)
 ├── js/
-│   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
-│   ├── csv.js          # Parser CSV generik (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
-│   ├── landing.js      # Animasi scroll reveal dan counter angka untuk halaman statis
-│   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, column mapping, filter dinamis)
-│   ├── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) dan auto-deteksi header preset
-│   ├── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
-│   ├── theme.js        # Toggle tema terang/gelap (localStorage + prefers-color-scheme) & menu mobile
-│   ├── ui.js           # Fungsi rendering DOM murni (mode UI, mapping kolom, filter, bobot, tabel hasil)
-│   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
+│   ├── core/
+│   │   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
+│   │   ├── csv.js          # Parser CSV generik (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
+│   │   └── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
+│   ├── adapters/
+│   │   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, column mapping, filter dinamis)
+│   │   └── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) dan auto-deteksi header preset
+│   ├── ui/
+│   │   ├── landing.js      # Animasi scroll reveal dan counter angka untuk halaman statis
+│   │   ├── theme.js        # Toggle tema terang/gelap (localStorage + prefers-color-scheme) & menu mobile
+│   │   └── ui.js           # Fungsi rendering DOM murni (mode UI, mapping kolom, filter, bobot, tabel hasil)
+│   └── main.js             # State aplikasi, binding event DOM, inisialisasi, dan auto-load data/data.csv
 ├── tests/
-│   └── regression.mjs  # Uji regresi fungsi murni tanpa dependensi eksternal
-├── data.csv            # Dataset contoh bawaan (300 baris)
-├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
-├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
-├── README.md           # Dokumentasi lengkap pengguna & pengembang
-└── LICENSE             # Lisensi MIT
+│   └── regression.mjs      # Uji regresi fungsi murni tanpa dependensi eksternal
+├── AGENTS.md               # Aturan & panduan arsitektur untuk AI Agent (file ini)
+├── CHANGELOG.md            # Catatan riwayat seluruh perubahan proyek
+├── README.md               # Dokumentasi lengkap pengguna & pengembang
+└── LICENSE                 # Lisensi MIT
 ```
 
 ---
@@ -49,7 +53,7 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisahkan **lapisan adaptor data** dari **mesin inti SAW**:
 
 1. **Mesin Inti SAW Harus Generik (Data-Agnostic)**
-   - Logika perhitungan di `js/saw.js` tidak boleh terikat (*hardcoded*) pada nama kolom CSV tertentu atau jumlah kriteria tetap.
+   - Logika perhitungan di `js/core/saw.js` tidak boleh terikat (*hardcoded*) pada nama kolom CSV tertentu atau jumlah kriteria tetap.
    - Mesin SAW harus dirancang menerima definisi kriteria secara dinamis, misalnya `{ id, label, type: "benefit" | "cost", weight }`.
    - Wajib mendukung tipe **Benefit** ($x_{ij} / \max$) dan **Cost** ($\min / x_{ij}$), lengkap dengan pengaman pembagian nol (`0`).
    - Pengurutan dan *tie-breaker* sebaiknya dapat dikonfigurasi tanpa mengasumsikan indeks kolom statis.
@@ -73,15 +77,15 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
 ## 4. Aturan Pengembangan & Batasan Teknis
 
 1. **Gunakan Relative Path di Semua File**
-   - Seluruh referensi aset, ES module import, dan `fetch()` (`css/style.css`, `./config.js`, `data.csv`) **wajib relatif** (jangan awali dengan `/`). GitHub Pages menayangkan situs di subpath repositori (`/<nama-repo>/`).
+   - Seluruh referensi aset, ES module import, dan `fetch()` (`css/style.css`, `./core/config.js`, `data/data.csv`) **wajib relatif** (jangan awali dengan `/`). GitHub Pages menayangkan situs di subpath repositori (`/<nama-repo>/`).
 2. **Jaga Pemisahan Modul (*Separation of Concerns*)**
-   - Fungsi logika di `js/saw.js`, `js/config.js`, dan parsing/builder di `js/csv.js` harus tetap murni tanpa ketergantungan DOM agar mudah diuji dengan Node.js.
-   - `js/ui.js` hanya bertugas merender DOM, bukan menghitung SAW.
+   - Fungsi logika di `js/core/saw.js`, `js/core/config.js`, dan parsing/builder di `js/core/csv.js` harus tetap murni tanpa ketergantungan DOM agar mudah diuji dengan Node.js.
+   - `js/ui/ui.js` hanya bertugas merender DOM, bukan menghitung SAW.
    - `js/main.js` hanya menghubungkan state, adaptor/mesin SAW, dan UI.
 3. **Pertahankan Kesederhanaan Deployment**
    - Jangan menambah langkah *build*, bundler, atau dependensi Node runtime kecuali diminta secara eksplisit oleh pengguna.
 4. **Penanganan Error & Auto-load**
-   - Kegagalan `fetch("data.csv")` saat file tidak tersedia harus tetap ditangani secara aman tanpa mematahkan unggah file manual.
+   - Kegagalan `fetch("data/data.csv")` saat file tidak tersedia harus tetap ditangani secara aman tanpa mematahkan unggah file manual.
 5. **Bahasa**
    - Teks antarmuka (UI), pesan validasi, dan dokumentasi proyek menggunakan **Bahasa Indonesia** yang jelas dan konsisten.
 
@@ -105,6 +109,6 @@ Setiap AI Agent yang melakukan perubahan (penambahan fitur, refaktor, perbaikan 
 ## 6. Verifikasi Sebelum Selesai
 
 Sebelum melaporkan bahwa perubahan selesai:
-- Periksa sintaks seluruh modul JavaScript yang disentuh (`node --check js/*.js`).
-- Jalankan pengujian unit sederhana via Node.js (`node --input-type=module`) untuk memverifikasi fungsi murni (`csv.js`, `saw.js`, dan modul preset/adaptor jika ada).
+- Periksa sintaks seluruh modul JavaScript yang disentuh (`node --check js/*.js js/*/*.js`).
+- Jalankan pengujian regresi (`node tests/regression.mjs`) untuk memverifikasi fungsi murni (`csv.js`, `saw.js`, `presets.js`, `mapper.js`).
 - Jangan pernah mengklaim pengujian browser/UI berhasil jika belum benar-benar dijalankan.
