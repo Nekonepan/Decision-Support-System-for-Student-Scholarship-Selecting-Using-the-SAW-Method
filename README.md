@@ -128,7 +128,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
 3. Pilih kolom yang ingin dinilai lalu klik **Tambah sebagai kriteria SAW**. Pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk tiap kategori.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
-6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
+6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna hijau lembut dengan pil **Diterima** menandakan kandidat yang masuk kuota).
 7. Klik **Unduh hasil lengkap (CSV)** untuk menyimpan peringkat dan seluruh nilai kriteria ke `hasil_beasiswa.csv`.
 
 ---

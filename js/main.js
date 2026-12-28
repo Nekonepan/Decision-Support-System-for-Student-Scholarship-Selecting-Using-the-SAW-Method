@@ -12,6 +12,8 @@ import {
   renderCustomMapping,
   renderInfo,
   renderResultTable,
+  renderStepper,
+  renderValidationTone,
   renderWeightStatus,
   renderWeightTable,
 } from "./ui.js";
@@ -31,16 +33,25 @@ function renderCalculation() {
 
   if (!criteria.length) {
     $("data-validation").textContent = "Pilih minimal satu kolom sebagai kriteria untuk menghitung peringkat.";
+    renderValidationTone($("data-validation"), "info");
   } else if (adapted.issues.length) {
     $("data-validation").textContent = `${adapted.issues.length} nilai kategori/kriteria belum valid. Contoh: ${adapted.issues.slice(0, 3).join(" ")}`;
+    renderValidationTone($("data-validation"), "warn");
   } else {
     $("data-validation").textContent = `${adapted.candidates.length} kandidat siap dihitung.`;
+    renderValidationTone($("data-validation"), "ok");
   }
 
   renderWeightStatus($("cr"), result.totalWeight, result.isValidWeight);
   renderInfo($("info"), state.data.length, result.candidateCount);
   renderResultTable($("hasil"), criteria, state.rank, quota, {
     identityLabel: state.customConfig.identityColumn || "No. data",
+  });
+  renderStepper({
+    hasData: state.data.length > 0,
+    hasCriteria: criteria.length > 0,
+    isValidWeight: result.isValidWeight,
+    hasResults: state.rank.length > 0,
   });
 }
 

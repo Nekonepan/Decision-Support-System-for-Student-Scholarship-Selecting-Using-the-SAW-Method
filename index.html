@@ -7,41 +7,178 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>SPK Penerima Beasiswa Prestasi dengan SAW</h1>
-  <p>Pilih data, tentukan kriteria dan bobot, isi kuota, lalu lihat peringkat.</p>
-  <input type="file" id="file" accept=".csv">
-  <p id="info">Belum ada data.</p>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-badge">Simple Additive Weighting (SAW)</div>
+      <h1>SPK Penerima Beasiswa Prestasi</h1>
+      <p class="hero-subtitle">Pilih data CSV, tentukan kriteria dan bobot penilaian, atur kuota penerima, lalu tinjau hasil peringkat secara transparan.</p>
+    </header>
 
-  <p>
-    <label>Kuota <input type="number" id="kuota" value="50" min="1" style="width:80px"></label>
-  </p>
+    <nav class="stepper" aria-label="Tahapan seleksi">
+      <div class="step is-active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-text">Data CSV</span>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-text">Kriteria</span>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-text">Bobot &amp; Kuota</span>
+      </div>
+      <div class="step" data-step="4">
+        <span class="step-num">4</span>
+        <span class="step-text">Hasil</span>
+      </div>
+    </nav>
 
-  <section id="mapping-section">
-    <h2>Pemetaan kolom &amp; kriteria</h2>
-    <p>
-      <label>Kolom identitas (opsional):
-        <select id="identity-col"></select>
-      </label>
-    </p>
-    <p>
-      <label>Tie-breaker (opsional): <select id="tie-breaker"></select></label>
-      <label>Urutan: <select id="tie-order"><option value="desc">Tertinggi dahulu</option><option value="asc">Terendah dahulu</option></select></label>
-    </p>
-    <p id="data-validation" class="muted" aria-live="polite"></p>
-    <div class="w" id="mapping-rows"></div>
-    <p><label>Pilih kolom kriteria: <select id="criterion-column"></select></label>
-      <button type="button" id="add-criterion">+ Tambah sebagai kriteria SAW</button></p>
-    <p id="criterion-note" class="muted"></p>
-  </section>
+    <main class="flow">
+      <!-- Langkah 1: Sumber Data -->
+      <section class="card" aria-labelledby="sec-data">
+        <div class="card-header">
+          <div>
+            <p class="step-kicker">Langkah 1</p>
+            <h2 id="sec-data">Sumber Data CSV</h2>
+          </div>
+          <span class="status-pill" id="data-pill" data-tone="neutral">Menunggu data</span>
+        </div>
 
-  <h2>Bobot kriteria (%)</h2>
-  <p id="bobot-desc">Semua kriteria bertipe benefit (makin tinggi makin baik). Total bobot harus 100.</p>
-  <div class="w"><table id="bobot"></table></div>
-  <p id="cr"></p>
+        <div class="data-layout">
+          <label class="upload-box" for="file">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="upload-title">Pilih file CSV dari perangkat</span>
+            <span class="upload-hint">Mendukung pemisah koma (<code>,</code>) atau titik koma (<code>;</code>)</span>
+            <input type="file" id="file" accept=".csv">
+          </label>
 
-  <h2>Hasil peringkat</h2>
-    <p><button id="unduh">Unduh hasil lengkap (CSV)</button></p>
-  <div class="w"><table id="hasil"></table></div>
+          <div class="data-summary">
+            <p id="info" class="info-text">Belum ada data.</p>
+            <div class="stats-grid" aria-live="polite">
+              <div class="stat-item">
+                <span class="stat-label">Baris CSV</span>
+                <strong class="stat-value" id="stat-rows">0</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Kandidat</span>
+                <strong class="stat-value" id="stat-candidates">0</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Kriteria</span>
+                <strong class="stat-value" id="stat-criteria">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Langkah 2: Pemetaan Kolom & Kriteria -->
+      <section class="card" id="mapping-section" aria-labelledby="sec-mapping">
+        <div class="card-header">
+          <div>
+            <p class="step-kicker">Langkah 2</p>
+            <h2 id="sec-mapping">Pemetaan Kolom &amp; Kriteria</h2>
+          </div>
+          <span class="header-meta">Benefit / Cost</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="identity-col">Kolom identitas <span class="opt">(opsional)</span></label>
+            <select id="identity-col"></select>
+          </div>
+          <div class="field">
+            <label for="tie-breaker">Tie-breaker skor sama <span class="opt">(opsional)</span></label>
+            <select id="tie-breaker"></select>
+          </div>
+          <div class="field">
+            <label for="tie-order">Urutan tie-breaker</label>
+            <select id="tie-order">
+              <option value="desc">Tertinggi dahulu</option>
+              <option value="asc">Terendah dahulu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="add-criterion-panel">
+          <div class="field field-grow">
+            <label for="criterion-column">Tambahkan kolom sebagai kriteria SAW</label>
+            <select id="criterion-column"></select>
+          </div>
+          <button type="button" id="add-criterion" class="btn btn-primary">+ Tambah kriteria</button>
+        </div>
+        <p id="criterion-note" class="helper-text"></p>
+
+        <p id="data-validation" class="callout" data-tone="info" aria-live="polite"></p>
+
+        <div class="table-wrap" id="mapping-rows"></div>
+      </section>
+
+      <!-- Langkah 3: Bobot Kriteria & Kuota -->
+      <section class="card" aria-labelledby="sec-weight">
+        <div class="card-header card-header-wrap">
+          <div>
+            <p class="step-kicker">Langkah 3</p>
+            <h2 id="sec-weight">Bobot Kriteria (%) &amp; Kuota</h2>
+          </div>
+          <div class="quota-box">
+            <label for="kuota">Kuota penerima</label>
+            <input type="number" id="kuota" value="50" min="1">
+          </div>
+        </div>
+
+        <p id="bobot-desc" class="helper-text">Atur bobot setiap kriteria (Benefit: makin tinggi makin baik, Cost: makin rendah makin baik). Total bobot harus 100.</p>
+
+        <div class="table-wrap weight-wrap">
+          <table id="bobot" class="weight-table"></table>
+        </div>
+
+        <div class="weight-status-box" id="weight-status-box" data-valid="false">
+          <div class="weight-status-top">
+            <p id="cr" aria-live="polite"></p>
+            <span class="weight-badge" id="weight-badge">Belum valid</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="weight-bar-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Langkah 4: Hasil Peringkat -->
+      <section class="card" aria-labelledby="sec-result">
+        <div class="card-header card-header-wrap">
+          <div>
+            <p class="step-kicker">Langkah 4</p>
+            <h2 id="sec-result">Hasil Peringkat</h2>
+          </div>
+          <button type="button" id="unduh" class="btn btn-secondary">Unduh hasil lengkap (CSV)</button>
+        </div>
+
+        <div class="result-meta">
+          <p class="helper-text" id="result-summary">Tabel menampilkan hingga kuota + 10 baris teratas sebagai pratinjau.</p>
+          <div class="legend" aria-label="Keterangan status">
+            <span class="legend-item"><span class="dot dot-ok"></span>Diterima</span>
+            <span class="legend-item"><span class="dot dot-reserve"></span>Cadangan</span>
+          </div>
+        </div>
+
+        <div class="table-wrap result-wrap">
+          <table id="hasil" class="result-table"></table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Seluruh proses perhitungan SAW berjalan lokal di browser Anda — data CSV tidak dikirim ke server.</p>
+      <p class="footer-formula">
+        <span><strong>Benefit:</strong> x / max</span>
+        <span aria-hidden="true">•</span>
+        <span><strong>Cost:</strong> min / x</span>
+        <span aria-hidden="true">•</span>
+        <span><strong>Skor:</strong> Σ (bobot × normalisasi)</span>
+      </p>
+    </footer>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

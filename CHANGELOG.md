@@ -8,6 +8,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Diubah
+- Memperbarui tampilan antarmuka (UI/UX) menjadi tata letak 4 langkah berbasis kartu yang rapi, modern, responsif, dan informatif tanpa mengubah cara kerja inti sistem: menambahkan indikator tahapan (*stepper*), area unggah CSV beserta ringkasan statistik (baris, kandidat, kriteria), badge tipe **Benefit/Cost**, editor chip skor kategori, progres bar validasi bobot, penyorotan peringkat 3 besar, bar skor preferensi inline, status pil **Diterima/Cadangan**, sticky header tabel hasil, *empty state* yang jelas, footer ringkas rumus SAW, serta menyinkronkan teks `#bobot-desc` agar sesuai dukungan Benefit dan Cost. Tujuan: meningkatkan keterbacaan dan kemudahan penggunaan dengan tetap menjaga arsitektur zero-build/zero-dependency dan dukungan tema terang/gelap. File terdampak: `index.html`, `css/style.css`, `js/ui.js`, `js/main.js`, `README.md`.
+
 ### Dihapus
 - Menghapus tombol Mode Preset/Custom, filter seleksi, dan kontrol impor/ekspor konfigurasi JSON beserta logika UI terkait. Tujuan: menyisakan alur utama unggah data, pilih kriteria/bobot, kuota, dan hasil. File terdampak: `index.html`, `js/main.js`, `README.md`, `AGENTS.md`.
 

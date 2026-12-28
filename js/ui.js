@@ -125,19 +125,47 @@ export function renderCustomMapping(headers, customConfig, criterionColumns = []
   $("add-criterion").disabled = !criterionColumns.length;
   $("criterion-note").textContent = "Bobot awal dibagi rata setiap kali kriteria ditambah/dihapus. Untuk kolom kategori, isi skor angka untuk setiap nilai kategori sesuai aturan beasiswa.";
 
+  const criteriaStat = $("stat-criteria");
+  if (criteriaStat) criteriaStat.textContent = String(customConfig.criteria.length);
+
+  const mappingRowsEl = $("mapping-rows");
   if (!headers.length) {
-    $("mapping-rows").innerHTML =
-      '<p class="muted">Unggah file CSV terlebih dahulu untuk memetakan kolom.</p>';
+    mappingRowsEl.classList.add("is-empty");
+    mappingRowsEl.innerHTML =
+      '<p class="empty-state">Unggah file CSV terlebih dahulu untuk mulai memetakan kolom.</p>';
     return;
   }
 
-  const criteriaHint = customConfig.criteria.length
-    ? '<p class="muted">Kriteria SAW yang dipilih pengguna dari kolom numerik CSV.</p>'
-    : '<p class="muted">Pilih kolom yang ingin dinilai sebagai kriteria SAW. Belum ada kriteria yang dipilih.</p>';
+  if (!customConfig.criteria.length) {
+    mappingRowsEl.classList.add("is-empty");
+    mappingRowsEl.innerHTML =
+      '<p class="empty-state">Belum ada kriteria yang dipilih. Pilih kolom di atas lalu klik <strong>+ Tambah kriteria</strong>.</p>';
+    return;
+  }
+
+  mappingRowsEl.classList.remove("is-empty");
+  const criteriaHint =
+    '<p class="table-intro">Ubah kolom sumber, nama tampilan, atau tipe kriteria (<strong>Benefit</strong> = makin tinggi makin baik, <strong>Cost</strong> = makin rendah makin baik).</p>';
 
   const rowsHTML = customConfig.criteria
     .map((criterion, index) => {
       const canDelete = customConfig.criteria.length > 1;
+      const categoryEntries = criterion.valueMap
+        ? Object.entries(criterion.valueMap)
+        : [];
+      const categoryRow = categoryEntries.length
+        ? `<tr class="category-row"><td colspan="4"><div class="category-editor"><span class="category-title">Skor angka untuk kategori (${criterion.type === "cost" ? "Cost" : "Benefit"}) — nilai awal contoh, dapat diedit:</span><div class="category-grid">${categoryEntries
+            .map(
+              ([category, score]) =>
+                `<label class="category-chip"><span>${escapeHTML(
+                  category
+                )}</span><input type="number" step="any" data-category-criterion="${index}" data-category="${escapeHTML(
+                  category
+                )}" value="${escapeHTML(score)}"></label>`
+            )
+            .join("")}</div></div></td></tr>`
+        : "";
+
       return `<tr>
         <td>
           <select data-field="column" data-i="${index}">
@@ -159,18 +187,18 @@ export function renderCustomMapping(headers, customConfig, criterionColumns = []
             }>Cost</option>
           </select>
         </td>
-      <td>
+        <td>
           <button type="button" class="btn-sm" data-action="remove-criterion" data-i="${index}"${
         canDelete ? "" : " disabled"
       }>Hapus</button>
         </td>
-      </tr>${criterion.valueMap && Object.keys(criterion.valueMap).length ? `<tr><td colspan="4"><span class="muted">Skor kategori (${criterion.type === "cost" ? "Cost" : "Benefit"}) — nilai awal contoh, dapat diedit: </span>${Object.entries(criterion.valueMap).map(([category, score]) => `<label>${escapeHTML(category)} <input type="number" step="any" data-category-criterion="${index}" data-category="${escapeHTML(category)}" value="${escapeHTML(score)}" style="width:90px"></label> `).join("")}</td></tr>` : ""}`;
+      </tr>${categoryRow}`;
     })
     .join("");
 
-  $("mapping-rows").innerHTML = `${criteriaHint}<table>
-    <tr><th>Kolom CSV</th><th>Nama kriteria</th><th>Tipe</th><th>Aksi</th></tr>
-    ${rowsHTML}
+  mappingRowsEl.innerHTML = `${criteriaHint}<table>
+    <thead><tr><th>Kolom CSV</th><th>Nama kriteria</th><th>Tipe</th><th>Aksi</th></tr></thead>
+    <tbody>${rowsHTML}</tbody>
   </table>`;
 }
 
@@ -238,29 +266,33 @@ export function renderWeightTable(
   { showType = false } = {}
 ) {
   if (!criteria.length) {
-    tableEl.innerHTML = "";
+    tableEl.innerHTML =
+      '<tbody><tr><td class="empty-state">Tambahkan minimal satu kriteria pada Langkah 2 untuk mengatur bobot.</td></tr></tbody>';
     return;
   }
 
   const headerCells = criteria
     .map((c) => {
+      const isCost = c.type === "cost";
       const typeTag = showType
-        ? ` <span class="badge">${
-            c.type === "cost" ? "Cost" : "Benefit"
+        ? `<span class="badge ${isCost ? "badge-cost" : "badge-benefit"}">${
+            isCost ? "Cost" : "Benefit"
           }</span>`
         : "";
-      return `<th>${escapeHTML(c.label)}${typeTag}</th>`;
+      return `<th><div class="weight-th-inner"><span>${escapeHTML(
+        c.label
+      )}</span>${typeTag}</div></th>`;
     })
     .join("");
 
   const inputCells = criteria
     .map(
       (c, index) =>
-        `<td><input type="number" min="0" max="100" data-i="${index}" value="${c.weight}" style="width:70px"></td>`
+        `<td><div class="weight-input-wrap"><input type="number" min="0" max="100" data-i="${index}" value="${c.weight}"><span class="unit">%</span></div></td>`
     )
     .join("");
 
-  tableEl.innerHTML = `<tr>${headerCells}</tr><tr>${inputCells}</tr>`;
+  tableEl.innerHTML = `<thead><tr>${headerCells}</tr></thead><tbody><tr>${inputCells}</tr></tbody>`;
 }
 
 /**
@@ -271,9 +303,26 @@ export function renderWeightTable(
  * @param {boolean} valid
  */
 export function renderWeightStatus(statusEl, total, valid) {
-  statusEl.textContent = `Total bobot = ${total}${
-    valid ? "" : " (harus 100, tanpa nilai negatif)"
+  statusEl.textContent = `Total bobot = ${total}%${
+    valid ? "" : " (harus 100%, tanpa nilai negatif)"
   }`;
+
+  const box = $("weight-status-box");
+  if (box) {
+    box.dataset.valid = String(Boolean(valid));
+    box.dataset.overflow = String(total > 100);
+  }
+
+  const badge = $("weight-badge");
+  if (badge) {
+    badge.textContent = valid ? "Valid (100%)" : "Belum valid";
+  }
+
+  const fill = $("weight-bar-fill");
+  if (fill) {
+    const clamped = Number.isFinite(total) ? Math.max(0, Math.min(100, total)) : 0;
+    fill.style.width = `${clamped}%`;
+  }
 }
 
 /**
@@ -284,8 +333,22 @@ export function renderWeightStatus(statusEl, total, valid) {
  * @param {number} candidateCount
  */
 export function renderInfo(infoEl, totalRows, candidateCount) {
+  const rowsStat = $("stat-rows");
+  const candidatesStat = $("stat-candidates");
+  const pill = $("data-pill");
+
+  if (rowsStat) rowsStat.textContent = String(totalRows || 0);
+  if (candidatesStat) candidatesStat.textContent = String(candidateCount || 0);
+
   if (totalRows) {
-    infoEl.textContent = `${totalRows} baris dibaca, ${candidateCount} kandidat.`;
+    infoEl.textContent = `${totalRows} baris data terbaca, ${candidateCount} kandidat memenuhi syarat perhitungan.`;
+    if (pill) {
+      pill.textContent = "Data dimuat";
+      pill.dataset.tone = "ok";
+    }
+  } else if (pill) {
+    pill.textContent = "Menunggu data";
+    pill.dataset.tone = "neutral";
   }
 }
 
@@ -308,14 +371,34 @@ export function renderResultTable(
   const criteriaHeaders = criteria
     .map((c) => `<th>${escapeHTML(c.label)}</th>`)
     .join("");
-  const headerRow = `<tr><th>Peringkat</th><th>${escapeHTML(
+  const headerRow = `<tr><th class="col-rank">Peringkat</th><th class="col-id">${escapeHTML(
     identityLabel
-  )}</th>${criteriaHeaders}<th>Skor</th><th>Status</th></tr>`;
+  )}</th>${criteriaHeaders}<th>Skor</th><th class="col-status">Status</th></tr>`;
 
-  const bodyRows = rank
-    .slice(0, quota + EXTRA_PREVIEW_ROWS)
+  const previewRows = rank.slice(0, quota + EXTRA_PREVIEW_ROWS);
+  const summaryEl = $("result-summary");
+  if (summaryEl) {
+    summaryEl.textContent = rank.length
+      ? `Menampilkan ${previewRows.length} dari ${rank.length} kandidat (kuota ${quota} penerima).`
+      : `Tabel menampilkan hingga kuota + ${EXTRA_PREVIEW_ROWS} baris teratas sebagai pratinjau.`;
+  }
+
+  if (!previewRows.length) {
+    const colSpan = criteria.length + 4;
+    const message = !criteria.length
+      ? "Belum ada hasil. Tambahkan minimal satu kriteria pada Langkah 2 untuk memulai perhitungan."
+      : "Hasil peringkat belum tersedia. Pastikan total bobot tepat 100% dan tersedia kandidat valid.";
+    tableEl.innerHTML = `<thead>${headerRow}</thead><tbody><tr><td colspan="${colSpan}" class="empty-state">${message}</td></tr></tbody>`;
+    return;
+  }
+
+  const bodyRows = previewRows
     .map((item, index) => {
       const accepted = index < quota;
+      const isTopThree = index < 3;
+      const barWidth = Number.isFinite(item.skor)
+        ? Math.max(0, Math.min(100, item.skor * 100))
+        : 0;
       const valueCells = criteria
         .map(
           (criterion) =>
@@ -325,13 +408,49 @@ export function renderResultTable(
         )
         .join("");
 
-      return `<tr class="${accepted ? "ok" : ""}"><td>${
-        index + 1
-      }</td><td>${escapeHTML(item.id)}</td>${valueCells}<td>${item.skor.toFixed(
+      return `<tr class="${accepted ? "ok" : ""}"><td class="col-rank"><span class="rank-num${
+        isTopThree ? " rank-top" : ""
+      }">${index + 1}</span></td><td class="col-id">${escapeHTML(
+        item.id
+      )}</td>${valueCells}<td><div class="score-cell"><span class="score-bar" aria-hidden="true"><span style="width:${barWidth.toFixed(
+        1
+      )}%"></span></span><span class="score-text">${item.skor.toFixed(
         4
-      )}</td><td>${accepted ? "Diterima" : "Cadangan"}</td></tr>`;
+      )}</span></div></td><td class="col-status"><span class="result-pill${
+        accepted ? " is-accepted" : ""
+      }">${accepted ? "Diterima" : "Cadangan"}</span></td></tr>`;
     })
     .join("");
 
-  tableEl.innerHTML = `${headerRow}${bodyRows}`;
+  tableEl.innerHTML = `<thead>${headerRow}</thead><tbody>${bodyRows}</tbody>`;
+}
+
+/**
+ * Update visual tone of the validation callout without altering its text logic.
+ *
+ * @param {HTMLElement | null} el
+ * @param {"info" | "ok" | "warn"} tone
+ */
+export function renderValidationTone(el, tone) {
+  if (el) el.dataset.tone = tone;
+}
+
+/**
+ * Update the visual stepper indicator based on current workflow progress.
+ *
+ * @param {{ hasData: boolean, hasCriteria: boolean, isValidWeight: boolean, hasResults: boolean }} status
+ */
+export function renderStepper({ hasData, hasCriteria, isValidWeight, hasResults }) {
+  const doneFlags = [
+    hasData,
+    hasData && hasCriteria,
+    hasData && hasCriteria && isValidWeight,
+    hasResults,
+  ];
+  const activeIndex = doneFlags.findIndex((done) => !done);
+
+  document.querySelectorAll(".step[data-step]").forEach((stepEl, index) => {
+    stepEl.classList.toggle("is-done", Boolean(doneFlags[index]));
+    stepEl.classList.toggle("is-active", index === activeIndex);
+  });
 }
