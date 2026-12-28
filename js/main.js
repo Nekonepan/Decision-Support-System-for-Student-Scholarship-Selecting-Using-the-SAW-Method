@@ -79,11 +79,11 @@ function renderCalculation() {
 }
 
 function getConfiguration() {
-  return { version: 1, mode: state.mode, quota: Number($("kuota").value), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
+  return { version: 2, mode: state.mode, quota: Number($("kuota").value), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
 }
 
 function applyConfiguration(config) {
-  if (!config || config.version !== 1 || !["preset", "custom"].includes(config.mode)) throw new Error("Versi atau mode konfigurasi tidak didukung.");
+  if (!config || config.version !== 2 || !["preset", "custom"].includes(config.mode)) throw new Error("Konfigurasi tersimpan berasal dari versi lama. Pengaturan awal Indonesia digunakan; simpan konfigurasi baru jika diperlukan.");
   const columns = (config.mode === "custom" ? [config.customConfig?.identityColumn, config.customConfig?.tieBreakerColumn, ...(config.customConfig?.criteria || []).map(c => c.column), ...(config.customConfig?.filters || []).map(f => f.column)] : []).filter(Boolean);
   if (columns.some(column => !state.headers.includes(column))) throw new Error("Konfigurasi merujuk kolom yang tidak ada pada CSV aktif.");
   if (config.mode === "preset" && !matchesPreset(state.headers, state.preset)) throw new Error("CSV aktif tidak cocok dengan Mode Preset.");

@@ -21,6 +21,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
 - **Konfigurasi**: Pengaturan disimpan otomatis di `localStorage`, dapat diunduh sebagai JSON, dan dapat dimuat kembali setelah CSV yang sesuai dibuka.
+- Konfigurasi lama yang tersimpan sebelum pembaruan kriteria Indonesia tidak dipulihkan otomatis; setelah pembaruan, pengaturan baru akan disimpan dengan format versi terbaru.
 - **Ekspor Hasil Lengkap**: CSV memuat peringkat, identitas, seluruh nilai kriteria, skor, dan status.
 - **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).
 
