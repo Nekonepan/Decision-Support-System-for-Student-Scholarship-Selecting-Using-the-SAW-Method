@@ -9,6 +9,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 ## [2026-12-28]
 
 ### Diubah
+- Menyediakan skor awal editable untuk kategori `Status_Kepemilikan_Rumah`: Milik Sendiri `1`, Mengontrak `2`, Menumpang `3` sebagai Benefit. Tujuan: memudahkan pemakaian kolom kategorikal pada dataset bawaan tanpa mengunci keputusan pengguna. File terdampak: `js/mapper.js`, `js/ui.js`, `tests/regression.mjs`, `README.md`.
+
+### Diubah
 - Mengganti dataset bawaan dengan CSV publik `Dataset_Kelayakan_Beasiswa.csv` (300 baris) dan menyederhanakan Mode Custom: kriteria tidak dipilih otomatis; pengguna memilih kolom, bobot dibagi rata saat menambah/menghapus kriteria, lalu dapat diedit manual. Kolom identitas `No` dikenali otomatis. Kolom kategori mendapat input skor angka per kategori agar dapat diproses SAW. Tujuan: menyesuaikan aplikasi dengan data yang diberikan dan memberi kontrol kriteria/bobot pada pengguna. File terdampak: `data.csv`, `index.html`, `js/main.js`, `js/mapper.js`, `js/ui.js`, `tests/regression.mjs`, `README.md`, `AGENTS.md`.
 
 ### Diubah

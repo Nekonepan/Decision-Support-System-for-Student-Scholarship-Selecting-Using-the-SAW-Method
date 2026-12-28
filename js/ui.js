@@ -164,7 +164,7 @@ export function renderCustomMapping(headers, customConfig, criterionColumns = []
         canDelete ? "" : " disabled"
       }>Hapus</button>
         </td>
-      </tr>${criterion.valueMap && Object.keys(criterion.valueMap).length ? `<tr><td colspan="4"><span class="muted">Skor kategori (${criterion.type === "cost" ? "Cost" : "Benefit"}): </span>${Object.entries(criterion.valueMap).map(([category, score]) => `<label>${escapeHTML(category)} <input type="number" step="any" data-category-criterion="${index}" data-category="${escapeHTML(category)}" value="${escapeHTML(score)}" style="width:90px"></label> `).join("")}</td></tr>` : ""}`;
+      </tr>${criterion.valueMap && Object.keys(criterion.valueMap).length ? `<tr><td colspan="4"><span class="muted">Skor kategori (${criterion.type === "cost" ? "Cost" : "Benefit"}) — nilai awal contoh, dapat diedit: </span>${Object.entries(criterion.valueMap).map(([category, score]) => `<label>${escapeHTML(category)} <input type="number" step="any" data-category-criterion="${index}" data-category="${escapeHTML(category)}" value="${escapeHTML(score)}" style="width:90px"></label> `).join("")}</td></tr>` : ""}`;
     })
     .join("");
 

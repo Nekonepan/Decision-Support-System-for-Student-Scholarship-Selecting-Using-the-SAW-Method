@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parseCSV, buildResultCSV } from "../js/csv.js";
 import { ACADEMIC_PRESET, matchesPreset } from "../js/presets.js";
 import { calculateSAW } from "../js/saw.js";
-import { adaptCustomCandidates, buildBalancedWeights, createDefaultCustomConfig, getCriterionColumns, getIndonesianFilterSuggestions, getNumericCriterionColumns } from "../js/mapper.js";
+import { adaptCustomCandidates, buildBalancedWeights, createDefaultCustomConfig, getCriterionColumns, getCriterionDefaults, getIndonesianFilterSuggestions, getNumericCriterionColumns } from "../js/mapper.js";
 
 const parsed = parseCSV('Nama;Catatan;Nilai\r\n"A; B";"baris satu\nbaris dua";10\r\nC;"kutip ""ganda""";8');
 assert.equal(parsed.ok, true);
@@ -24,6 +24,9 @@ assert.equal(categorical.candidates[0].values.rumah, 2);
 assert.equal(categorical.candidates.length, 2);
 assert.deepEqual(buildBalancedWeights(2), [50, 50]);
 assert.deepEqual(buildBalancedWeights(4), [25, 25, 25, 25]);
+assert.deepEqual(getCriterionDefaults("Status_Kepemilikan_Rumah", [
+  { Status_Kepemilikan_Rumah: "Mengontrak" }, { Status_Kepemilikan_Rumah: "Milik Sendiri" }, { Status_Kepemilikan_Rumah: "Menumpang" },
+]).valueMap, { Mengontrak: "2", "Milik Sendiri": "1", Menumpang: "3" });
 
 const result = calculateSAW([{ id: 1, values: { x: 10 } }, { id: 2, values: { x: 5 } }], [{ id: "x", type: "benefit", weight: 100 }]);
 assert.equal(result.rank[0].id, 1);

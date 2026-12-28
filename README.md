@@ -15,6 +15,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
 - **Filter Seleksi Beasiswa Indonesia**: Mengganti checkbox `Enrolled`/`Scholarship holder` dengan filter berbasis kolom CSV. Aplikasi memberi saran untuk Program Studi, Semester, Status Mahasiswa, IPK, Penghasilan Orang Tua, Jumlah Tanggungan, dan KIP/KKS/bantuan bila nama kolom yang sesuai ditemukan. Pengguna mengisi sendiri nilai dan operator (`=`, `≠`, `≥`, `≤`); tidak ada syarat yang diterapkan otomatis.
 - **Pemilihan Kriteria Manual**: Pengguna memilih kolom satu per satu sebagai kriteria SAW. Bobot awal otomatis dibagi rata (2 kriteria = 50% masing-masing; 4 = 25%), lalu tetap dapat diubah manual. Untuk kolom kategori teks, pengguna memberi skor angka pada setiap kategori.
+- **Skor awal status rumah**: Untuk kategori dataset bawaan, skor contoh Benefit adalah `Milik Sendiri = 1`, `Mengontrak = 2`, `Menumpang = 3`. Pengguna dapat mengubah setiap skor sesuai kebijakan seleksi.
 - **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
 - **Validasi Data Custom**: Baris dengan kriteria kosong, non-angka, atau nilai Cost negatif dikeluarkan dari peringkat dan ringkasan masalah ditampilkan.
 - **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.

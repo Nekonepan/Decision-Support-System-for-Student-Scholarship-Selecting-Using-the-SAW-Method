@@ -135,7 +135,13 @@ export function getCriterionDefaults(column, rows = []) {
   const type = /pendapatan|penghasilan|biaya|cost/i.test(`${column} ${label}`) ? "cost" : "benefit";
   const numeric = detectNumericColumns([column], rows).includes(column);
   const categories = numeric ? [] : [...new Set(rows.map(row => String(row[column] ?? "").trim()).filter(Boolean))];
-  return { label, type, valueMap: Object.fromEntries(categories.map(value => [value, ""])) };
+  const housingScores = { "milik sendiri": "1", mengontrak: "2", menumpang: "3" };
+  const isHousingStatus = /status.*kepemilikan.*rumah|kepemilikan.*rumah/i.test(column.replace(/[_-]+/g, " "));
+  const valueMap = Object.fromEntries(categories.map(value => [
+    value,
+    isHousingStatus ? housingScores[value.toLocaleLowerCase("id-ID")] ?? "" : "",
+  ]));
+  return { label, type, valueMap };
 }
 
 /**
