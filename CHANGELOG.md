@@ -8,6 +8,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Diperbaiki
+- **Fase 5**: Parser CSV kini menangani field berpetik, kutip ganda, delimiter dan baris baru di dalam field serta melaporkan kutip tak berpasangan. Deteksi preset memvalidasi seluruh kolom yang dibutuhkan adaptor. Tujuan: mencegah data salah terbaca dan preset gagal karena kolom hilang. File terdampak: `js/csv.js`, `js/presets.js`, `tests/regression.mjs`, `README.md`, `AGENTS.md`.
+
 ### Ditambahkan
 - **Fase 4**: Menyimpan konfigurasi ke `localStorage`, menambah ekspor/impor JSON dengan pemeriksaan kompatibilitas kolom, dan memperluas ekspor CSV agar menyertakan identitas serta nilai semua kriteria. Tujuan: memulihkan pengaturan dan membuat hasil dapat ditinjau lengkap. File terdampak: `index.html`, `js/main.js`, `js/csv.js`, `README.md`, `AGENTS.md`.
 

@@ -28,6 +28,8 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 │   ├── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
 │   ├── ui.js           # Fungsi rendering DOM murni (mode UI, mapping kolom, filter, bobot, tabel hasil)
 │   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
+├── tests/
+│   └── regression.mjs  # Uji regresi fungsi murni tanpa dependensi eksternal
 ├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
 ├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
 ├── README.md           # Dokumentasi lengkap pengguna & pengembang
@@ -55,6 +57,7 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
    - **Fase 2 (Selesai)**: Tambahkan modul `js/mapper.js` serta UI *column mapping* (Mode Custom) dan filter dinamis (`=`, `≠`, `≥`, `≤`) setelah CSV dibaca, lengkap dengan deteksi otomatis preset vs custom.
    - **Fase 3 (Selesai)**: Mode Custom mengeluarkan baris dengan nilai kriteria kosong/non-angka atau Cost negatif, melaporkan masalah data, menganggap Cost `0` sebagai nilai terbaik, dan menyediakan pemilihan kolom identitas/tie-breaker serta urutan.
    - **Fase 4 (Selesai)**: Konfigurasi analisis disimpan di `localStorage`, diekspor/diimpor sebagai JSON setelah validasi kolom, dan hasil CSV memuat identitas serta nilai setiap kriteria.
+   - **Fase 5 (Selesai)**: Parser CSV mendukung kutip/escape, delimiter dan baris baru di field; deteksi preset memverifikasi seluruh kolom yang dipakai; uji regresi mandiri tersedia di `tests/regression.mjs`.
 
 ---
 

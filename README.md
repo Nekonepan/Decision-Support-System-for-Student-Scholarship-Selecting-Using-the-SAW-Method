@@ -9,7 +9,7 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 ## Fitur Utama
 
 - **Impor Data CSV Fleksibel (Mode Preset & Mode Custom)**:
-  - Mendukung unggah file `.csv` dengan pemisah koma (`,`) maupun titik koma (`;`), termasuk penghapusan BOM UTF-8 secara otomatis.
+  - Mendukung unggah file `.csv` dengan pemisah koma (`,`) maupun titik koma (`;`), termasuk BOM UTF-8, field berpetik, delimiter di dalam field, dan baris baru dalam field.
   - **Mode Preset (Akademik)**: Aktif otomatis jika file CSV sesuai dengan format dataset akademik bawaan.
   - **Mode Custom (Column Mapping)**: Aktif otomatis untuk dataset dengan struktur kolom berbeda; pengguna dapat memilih kolom identitas, memetakan kolom CSV menjadi kriteria dinamis (`Benefit` atau `Cost`), serta menambah/menghapus kriteria langsung di UI.
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
@@ -72,7 +72,7 @@ Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit*
 
 Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung dua skema input:
 
-1. **Mode Preset (`ACADEMIC_PRESET`)** — aktif otomatis bila header memiliki kolom wajib `Admission grade` dan `Target`. Kolom lain yang digunakan untuk filter & perhitungan:
+1. **Mode Preset (`ACADEMIC_PRESET`)** — aktif otomatis bila header memiliki seluruh kolom yang digunakan filter dan perhitungan, termasuk `Admission grade`, `Target`, `Scholarship holder`, serta kolom semester untuk `enrolled`, `approved`, dan `grade`:
    - `Target` — bernilai `"Enrolled"` untuk mahasiswa aktif
    - `Scholarship holder` — bernilai `0` jika belum menerima beasiswa
    - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
@@ -85,13 +85,14 @@ Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung d
 File unduhan berisi seluruh kandidat yang lolos filter beserta peringkat, identitas, nilai kriteria, skor, dan status sesuai kuota:
 
 ```csv
-peringkat,no_data,skor,status
 peringkat,no_data,Rata-rata nilai,Rasio kelulusan MK,Jumlah MK lulus,Nilai masuk,skor,status
 1,12,12.4,0.91,18,145,0.9450,Diterima
 2,45,11.8,0.87,16,130,0.9125,Diterima
 ...
-51,88,0.6810,Tidak
+51,88,10.2,0.71,13,110,0.6810,Cadangan
 ```
+
+Uji regresi fungsi murni dapat dijalankan dengan `node tests/regression.mjs`.
 
 ---
 

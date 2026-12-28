@@ -22,7 +22,12 @@ function sumSemesters(row, metric) {
 export const ACADEMIC_PRESET = {
   id: "academic-default",
   name: "Dataset Akademik Bawaan",
-  requiredColumns: ["Admission grade", "Target"],
+  requiredColumns: [
+    "Admission grade", "Target", "Scholarship holder",
+    "Curricular units 1st sem (enrolled)", "Curricular units 2nd sem (enrolled)",
+    "Curricular units 1st sem (approved)", "Curricular units 2nd sem (approved)",
+    "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)",
+  ],
   tieBreakerId: "admission_grade",
   tieBreakerOrder: "desc",
   criteria: [
