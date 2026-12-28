@@ -1,0 +1,96 @@
+# AGENTS.md — Panduan & Aturan Pengembangan untuk AI Agent
+
+Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikasi, atau mengembangkan proyek **SPK Penerima Beasiswa Prestasi dengan Metode SAW**.
+
+---
+
+## 1. Ringkasan Proyek & Stack Teknis
+
+- **Tujuan**: Aplikasi web statis Sistem Pendukung Keputusan (SPK) untuk seleksi dan pemeringkatan calon penerima beasiswa menggunakan metode **Simple Additive Weighting (SAW)**.
+- **Teknologi**: HTML5, CSS3, dan Vanilla JavaScript (**ES Modules**).
+- **Zero-Build & Zero-Dependency**: Proyek berjalan langsung di browser tanpa bundler (`vite`/`webpack`), tanpa `package.json`, dan tanpa library eksternal.
+- **Target Deployment**: **GitHub Pages** melalui **GitHub Actions** (statis dari root repositori).
+
+---
+
+## 2. Arsitektur Saat Ini & Tanggung Jawab Modul
+
+```text
+.
+├── index.html          # Struktur HTML utama, memuat css/style.css dan js/main.js
+├── css/
+│   └── style.css       # Styling global, tabel, dan dukungan tema terang/gelap
+├── js/
+│   ├── config.js       # Konfigurasi kriteria default, bobot awal, kolom wajib, batas pratinjau
+│   ├── csv.js          # Parser CSV (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
+│   ├── saw.js          # Logika inti SAW (validasi bobot, ekstraksi kriteria, normalisasi, ranking)
+│   ├── ui.js           # Fungsi rendering DOM murni (tabel bobot, status, info, tabel hasil)
+│   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
+├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
+├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
+├── README.md           # Dokumentasi lengkap pengguna & pengembang
+└── LICENSE             # Lisensi MIT
+```
+
+---
+
+## 3. Arah Arsitektur: Pendekatan Hybrid (WAJIB DIPATUHI)
+
+Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisahkan **lapisan adaptor data** dari **mesin inti SAW**:
+
+1. **Mesin Inti SAW Harus Generik (Data-Agnostic)**
+   - Logika perhitungan di `js/saw.js` tidak boleh terikat (*hardcoded*) pada nama kolom CSV tertentu atau jumlah kriteria tetap.
+   - Mesin SAW harus dirancang menerima definisi kriteria secara dinamis, misalnya `{ id, label, type: "benefit" | "cost", weight }`.
+   - Wajib mendukung tipe **Benefit** ($x_{ij} / \max$) dan **Cost** ($\min / x_{ij}$), lengkap dengan pengaman pembagian nol (`0`).
+   - Pengurutan dan *tie-breaker* sebaiknya dapat dikonfigurasi tanpa mengasumsikan indeks kolom statis.
+
+2. **Lapisan Adaptor Input Fleksibel (Preset + Custom Column Mapping)**
+   - **Backward Compatibility (Preset)**: Pertahankan dukungan otomatis (*preset*) untuk format dataset akademik bawaan (`Admission grade`, `Target`, `Scholarship holder`, `Curricular units 1st/2nd sem (...)`) agar pengguna lama tetap bisa memakainya secara instan.
+   - **Mode Custom (Column Mapping)**: Sediakan jalur pemetaan kolom di sisi UI/adaptor agar file CSV dengan struktur kolom berbeda dapat dipetakan ke kriteria SAW tanpa mengubah kode inti.
+
+3. **Roadmap Bertahap yang Direkomendasikan**
+   - **Fase 1**: Pisahkan ekstraksi dataset bawaan ke modul preset/adaptor dan ubah `js/saw.js` menjadi mesin generik (`benefit` & `cost`).
+   - **Fase 2**: Tambahkan UI *column mapping* dan filter dinamis setelah CSV dibaca.
+   - **Fase 3**: Perkuat validasi data kotor (nilai kosong/non-angka), pengaman nilai `0` pada kriteria *cost*, dan pemilihan kolom identitas/*tie-breaker*.
+   - **Fase 4**: Tambahkan simpan/muat konfigurasi (JSON/`localStorage`) serta ekspor CSV lengkap dengan kolom identitas dan nilai kriteria.
+
+---
+
+## 4. Aturan Pengembangan & Batasan Teknis
+
+1. **Gunakan Relative Path di Semua File**
+   - Seluruh referensi aset, ES module import, dan `fetch()` (`css/style.css`, `./config.js`, `data.csv`) **wajib relatif** (jangan awali dengan `/`). GitHub Pages menayangkan situs di subpath repositori (`/<nama-repo>/`).
+2. **Jaga Pemisahan Modul (*Separation of Concerns*)**
+   - Fungsi logika di `js/saw.js`, `js/config.js`, dan parsing/builder di `js/csv.js` harus tetap murni tanpa ketergantungan DOM agar mudah diuji dengan Node.js.
+   - `js/ui.js` hanya bertugas merender DOM, bukan menghitung SAW.
+   - `js/main.js` hanya menghubungkan state, adaptor/mesin SAW, dan UI.
+3. **Pertahankan Kesederhanaan Deployment**
+   - Jangan menambah langkah *build*, bundler, atau dependensi Node runtime kecuali diminta secara eksplisit oleh pengguna.
+4. **Penanganan Error & Auto-load**
+   - Kegagalan `fetch("data.csv")` saat file tidak tersedia harus tetap ditangani secara aman tanpa mematahkan unggah file manual.
+5. **Bahasa**
+   - Teks antarmuka (UI), pesan validasi, dan dokumentasi proyek menggunakan **Bahasa Indonesia** yang jelas dan konsisten.
+
+---
+
+## 5. Aturan Pencatatan Perubahan (WAJIB)
+
+> [!IMPORTANT]
+> **Setiap perubahan pada repositori ini WAJIB dicatat.**
+
+Setiap AI Agent yang melakukan perubahan (penambahan fitur, refaktor, perbaikan bug, perubahan konfigurasi, maupun pembaruan dokumentasi) **harus** melakukan hal berikut sebelum menyelesaikan tugas:
+
+1. **Catat di [CHANGELOG.md](CHANGELOG.md)**:
+   - Tambahkan entri pada bagian perubahan terbaru dengan format tanggal (`YYYY-MM-DD`), kategori (`Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`), ringkasan singkat apa yang diubah, **alasan/tujuannya**, serta **daftar file yang terdampak**.
+2. **Sinkronkan Dokumentasi Terkait**:
+   - Perbarui [README.md](README.md) jika perubahan memengaruhi cara pakai, struktur folder, format CSV input/output, kriteria, atau rumus SAW.
+   - Perbarui `AGENTS.md` jika ada modul baru, perubahan arsitektur, atau aturan teknis baru.
+
+---
+
+## 6. Verifikasi Sebelum Selesai
+
+Sebelum melaporkan bahwa perubahan selesai:
+- Periksa sintaks seluruh modul JavaScript yang disentuh (`node --check js/*.js`).
+- Jalankan pengujian unit sederhana via Node.js (`node --input-type=module`) untuk memverifikasi fungsi murni (`csv.js`, `saw.js`, dan modul preset/adaptor jika ada).
+- Jangan pernah mengklaim pengujian browser/UI berhasil jika belum benar-benar dijalankan.
