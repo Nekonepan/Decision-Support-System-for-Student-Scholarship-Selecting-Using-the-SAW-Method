@@ -117,6 +117,8 @@ export function renderCustomMapping(headers, customConfig) {
     customConfig.identityColumn,
     "(Gunakan nomor baris)"
   );
+  $("tie-breaker").innerHTML = buildHeaderOptions(headers, customConfig.tieBreakerColumn || "", "(Nonaktif)");
+  $("tie-order").value = customConfig.tieBreakerOrder || "desc";
 
   if (!headers.length) {
     $("mapping-rows").innerHTML =

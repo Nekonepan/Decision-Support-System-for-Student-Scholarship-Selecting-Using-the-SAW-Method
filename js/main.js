@@ -26,6 +26,8 @@ const state = {
   presetCriteria: ACADEMIC_PRESET.criteria.map((criterion) => ({ ...criterion })),
   customConfig: {
     identityColumn: "",
+    tieBreakerColumn: "",
+    tieBreakerOrder: "desc",
     criteria: [],
     filters: [],
   },
@@ -50,21 +52,23 @@ function renderCalculation() {
   const criteria = getActiveCriteria();
   const isCustom = state.mode === "custom";
 
-  const candidates = isCustom
-    ? adaptCustomCandidates(state.data, state.customConfig)
-    : state.preset.adaptCandidates(state.data, getPresetFilterOptions());
+  const adapted = isCustom ? adaptCustomCandidates(state.data, state.customConfig) : null;
+  const candidates = isCustom ? adapted.candidates : state.preset.adaptCandidates(state.data, getPresetFilterOptions());
 
   const result = calculateSAW(
     candidates,
     criteria,
     isCustom
-      ? {}
+      ? { tieBreakerId: state.customConfig.tieBreakerColumn ? "__tie_breaker" : null, tieBreakerOrder: state.customConfig.tieBreakerOrder }
       : {
           tieBreakerId: state.preset.tieBreakerId,
           tieBreakerOrder: state.preset.tieBreakerOrder,
         }
   );
   state.rank = result.rank;
+  if (isCustom) $("data-validation").textContent = adapted.issues.length
+    ? `${adapted.issues.length} nilai bermasalah; ${adapted.filteredCount - candidates.length} baris dikeluarkan. Contoh: ${adapted.issues.slice(0, 3).join(" ")}`
+    : `${adapted.filteredCount} baris lolos validasi data.`;
 
   renderWeightStatus($("cr"), result.totalWeight, result.isValidWeight);
   renderInfo($("info"), state.data.length, result.candidateCount);
@@ -159,6 +163,8 @@ function bindEvents() {
     state.customConfig.identityColumn = event.target.value;
     renderCalculation();
   };
+  $("tie-breaker").onchange = (event) => { state.customConfig.tieBreakerColumn = event.target.value; renderCalculation(); };
+  $("tie-order").onchange = (event) => { state.customConfig.tieBreakerOrder = event.target.value; renderCalculation(); };
 
   $("add-criterion").onclick = () => {
     if (!state.headers.length) return;

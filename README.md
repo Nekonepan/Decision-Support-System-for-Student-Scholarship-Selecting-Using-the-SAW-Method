@@ -17,6 +17,8 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
   - Pada Mode Preset: menyaring mahasiswa berstatus `Enrolled` dan yang belum pernah menerima beasiswa (`Scholarship holder = 0`).
   - Pada Mode Custom: mendukung penambahan aturan filter dinamis berdasarkan kolom CSV dengan operator `=`, `≠`, `≥`, dan `≤`.
 - **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
+- **Validasi Data Custom**: Baris dengan kriteria kosong, non-angka, atau nilai Cost negatif dikeluarkan dari peringkat dan ringkasan masalah ditampilkan.
+- **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
 - **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).

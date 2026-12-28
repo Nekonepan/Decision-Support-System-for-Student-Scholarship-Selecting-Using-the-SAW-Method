@@ -30,8 +30,7 @@ function computeCriterionExtremum(candidates, criterion) {
     .filter((value) => Number.isFinite(value));
 
   if (criterion.type === "cost") {
-    // Use the smallest strictly positive value so a zero cost doesn't collapse
-    // all non-zero candidates to 0 during min / x normalization.
+    // Zero is treated as the most favorable cost; positive costs use min-positive / x.
     const positiveValues = numericValues.filter((value) => value > 0);
     return positiveValues.length ? Math.min(...positiveValues) : 0;
   }

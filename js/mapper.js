@@ -166,22 +166,26 @@ export function applyDynamicFilters(rows, filters = []) {
  */
 export function adaptCustomCandidates(rows, customConfig) {
   const filteredRows = applyDynamicFilters(rows, customConfig.filters);
-  const { identityColumn, criteria } = customConfig;
+  const { identityColumn, criteria, tieBreakerColumn } = customConfig;
+  const issues = [];
 
-  return filteredRows.map((row) => {
+  const candidates = [];
+  filteredRows.forEach((row) => {
     const rawIdentity = identityColumn
       ? String(row[identityColumn] ?? "").trim()
       : "";
-    const values = Object.fromEntries(
-      criteria.map((criterion) => {
+    const values = Object.fromEntries(criteria.map((criterion) => {
         const parsed = parseNumericValue(row[criterion.column]);
-        return [criterion.id, Number.isFinite(parsed) ? parsed : 0];
-      })
-    );
-
-    return {
+        if (!Number.isFinite(parsed)) issues.push(`Baris ${row.id}: nilai “${criterion.column}” kosong atau bukan angka.`);
+        else if (criterion.type === "cost" && parsed < 0) issues.push(`Baris ${row.id}: nilai cost “${criterion.column}” negatif.`);
+        return [criterion.id, parsed];
+      }));
+    if (Object.values(values).some((value) => !Number.isFinite(value) || value < 0 && criteria.some(c => c.type === "cost" && values[c.id] === value))) return;
+    if (tieBreakerColumn) values.__tie_breaker = parseNumericValue(row[tieBreakerColumn]);
+    candidates.push({
       id: rawIdentity || row.id,
       values,
-    };
+    });
   });
+  return { candidates, issues, filteredCount: filteredRows.length };
 }
