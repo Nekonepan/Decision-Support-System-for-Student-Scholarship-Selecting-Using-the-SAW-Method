@@ -8,33 +8,15 @@
 </head>
 <body>
   <h1>SPK Penerima Beasiswa Prestasi dengan SAW</h1>
-  <p>Pilih file data, atur bobot kriteria, lalu lihat peringkatnya.</p>
+  <p>Pilih data, tentukan kriteria dan bobot, isi kuota, lalu lihat peringkat.</p>
   <input type="file" id="file" accept=".csv">
-  <p><button type="button" id="export-config">Unduh konfigurasi (JSON)</button>
-    <label>Muat konfigurasi <input type="file" id="import-config" accept=".json,application/json"></label></p>
-  <p id="config-message" class="muted" aria-live="polite"></p>
   <p id="info">Belum ada data.</p>
-
-  <div class="mode-switch">
-    <button type="button" id="mode-preset" class="active">Mode Preset (Akademik)</button>
-    <button type="button" id="mode-custom">Mode Custom (Pemetaan Kolom)</button>
-  </div>
-  <p id="mode-note" class="muted"></p>
-
-  <div id="custom-filters">
-    <h2>Filter seleksi beasiswa</h2>
-    <p class="muted">Saran mengikuti istilah yang umum pada data beasiswa Indonesia dan hanya muncul bila kolomnya tersedia.</p>
-    <label>Tambah dari saran Indonesia: <select id="filter-template"></select></label>
-    <button type="button" id="add-filter-template">Tambah</button>
-    <div id="filter-rows"></div>
-    <p><button type="button" id="add-filter">+ Tambah filter kolom lain</button></p>
-  </div>
 
   <p>
     <label>Kuota <input type="number" id="kuota" value="50" min="1" style="width:80px"></label>
   </p>
 
-  <section id="mapping-section" hidden>
+  <section id="mapping-section">
     <h2>Pemetaan kolom &amp; kriteria</h2>
     <p>
       <label>Kolom identitas (opsional):
@@ -47,7 +29,7 @@
     </p>
     <p id="data-validation" class="muted" aria-live="polite"></p>
     <div class="w" id="mapping-rows"></div>
-    <p><label>Pilih kolom angka: <select id="criterion-column"></select></label>
+    <p><label>Pilih kolom kriteria: <select id="criterion-column"></select></label>
       <button type="button" id="add-criterion">+ Tambah sebagai kriteria SAW</button></p>
     <p id="criterion-note" class="muted"></p>
   </section>

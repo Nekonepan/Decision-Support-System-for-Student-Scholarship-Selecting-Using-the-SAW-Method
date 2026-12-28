@@ -8,6 +8,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Dihapus
+- Menghapus tombol Mode Preset/Custom, filter seleksi, dan kontrol impor/ekspor konfigurasi JSON beserta logika UI terkait. Tujuan: menyisakan alur utama unggah data, pilih kriteria/bobot, kuota, dan hasil. File terdampak: `index.html`, `js/main.js`, `README.md`, `AGENTS.md`.
+
 ### Diubah
 - Menyediakan skor awal editable untuk kategori `Status_Kepemilikan_Rumah`: Milik Sendiri `1`, Mengontrak `2`, Menumpang `3` sebagai Benefit. Tujuan: memudahkan pemakaian kolom kategorikal pada dataset bawaan tanpa mengunci keputusan pengguna. File terdampak: `js/mapper.js`, `js/ui.js`, `tests/regression.mjs`, `README.md`.
 

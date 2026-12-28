@@ -8,21 +8,13 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 
 ## Fitur Utama
 
-- **Impor Data CSV Fleksibel (Mode Preset & Mode Custom)**:
-  - Mendukung unggah file `.csv` dengan pemisah koma (`,`) maupun titik koma (`;`), termasuk BOM UTF-8, field berpetik, delimiter di dalam field, dan baris baru dalam field.
-  - **Mode Preset (Akademik)**: Aktif otomatis jika file CSV sesuai dengan format dataset akademik bawaan.
-  - **Mode Custom (Column Mapping)**: Aktif otomatis untuk dataset dengan struktur kolom berbeda; pengguna dapat memilih kolom identitas, memetakan kolom CSV menjadi kriteria dinamis (`Benefit` atau `Cost`), serta menambah/menghapus kriteria langsung di UI.
+- **Impor CSV**: Mendukung koma/titik koma, BOM UTF-8, field berpetik, delimiter di dalam field, dan baris baru dalam field. Dataset publik proyek dimuat otomatis.
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
-- **Filter Seleksi Beasiswa Indonesia**: Mengganti checkbox `Enrolled`/`Scholarship holder` dengan filter berbasis kolom CSV. Aplikasi memberi saran untuk Program Studi, Semester, Status Mahasiswa, IPK, Penghasilan Orang Tua, Jumlah Tanggungan, dan KIP/KKS/bantuan bila nama kolom yang sesuai ditemukan. Pengguna mengisi sendiri nilai dan operator (`=`, `≠`, `≥`, `≤`); tidak ada syarat yang diterapkan otomatis.
-- **Pemilihan Kriteria Manual**: Pengguna memilih kolom satu per satu sebagai kriteria SAW. Bobot awal otomatis dibagi rata (2 kriteria = 50% masing-masing; 4 = 25%), lalu tetap dapat diubah manual. Untuk kolom kategori teks, pengguna memberi skor angka pada setiap kategori.
-- **Skor awal status rumah**: Untuk kategori dataset bawaan, skor contoh Benefit adalah `Milik Sendiri = 1`, `Mengontrak = 2`, `Menumpang = 3`. Pengguna dapat mengubah setiap skor sesuai kebijakan seleksi.
-- **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
-- **Validasi Data Custom**: Baris dengan kriteria kosong, non-angka, atau nilai Cost negatif dikeluarkan dari peringkat dan ringkasan masalah ditampilkan.
-- **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.
+- **Pemilihan Kriteria Manual**: Pengguna memilih kolom yang akan dinilai. Untuk kategori teks, pengguna memberi skor angka per kategori.
+- **Bobot SAW**: Bobot dibagi rata setiap kriteria ditambah/dihapus, dan dapat diedit manual. Total akhir harus 100%.
+- **Skor awal status rumah**: Skor contoh Benefit `Milik Sendiri = 1`, `Mengontrak = 2`, `Menumpang = 3`; pengguna dapat mengedit nilai tersebut.
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
-- **Konfigurasi**: Pengaturan disimpan otomatis di `localStorage`, dapat diunduh sebagai JSON, dan dapat dimuat kembali setelah CSV yang sesuai dibuka.
-- Konfigurasi lama yang tersimpan sebelum profil kriteria Indonesia tidak dipulihkan otomatis; aplikasi memakai ruang penyimpanan baru untuk profil ini.
 - **Ekspor Hasil Lengkap**: CSV memuat peringkat, identitas, seluruh nilai kriteria, skor, dan status.
 - **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).
 
@@ -71,13 +63,7 @@ Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit*
 
 ### Input (`data.csv` atau file unggahan pengguna)
 
-Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung dua skema input:
-
-1. **Mode Preset (`ACADEMIC_PRESET`)** — adaptor perhitungan akademik aktif otomatis bila header memiliki `Admission grade` serta kolom semester untuk `enrolled`, `approved`, dan `grade`. Filter seleksi tidak lagi bergantung pada `Target` atau `Scholarship holder`.
-   - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
-   - `Curricular units 1st sem (approved)` & `Curricular units 2nd sem (approved)`
-   - `Curricular units 1st sem (grade)` & `Curricular units 2nd sem (grade)`
-2. **Mode Custom (*Column Mapping*)** — aktif otomatis untuk file CSV di luar preset akademik. Pengguna memilih kolom numerik sebagai kriteria secara manual, menentukan tipe (`Benefit`/`Cost`), bobot, kolom identitas, serta filter dinamis.
+Parser mendeteksi delimiter `;` atau `,`. Dataset bawaan memiliki 300 baris dan kolom `No`, `Pendapatan_Orang_Tua`, `Jumlah_Tanggungan`, `Nilai_Rapor`, `Status_Kepemilikan_Rumah`, dan `Daya_Listrik`. Kolom angka dapat dipilih langsung; kolom status rumah perlu dipetakan ke skor angka per kategori sebelum dihitung.
 
 ### Output (`hasil_beasiswa.csv`)
 
@@ -140,12 +126,10 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 
 1. Buka aplikasi melalui browser.
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
-3. Aplikasi otomatis memilih **Mode Preset** (jika cocok dengan dataset akademik bawaan) atau **Mode Custom** (jika struktur kolom berbeda).
-4. Pada **Mode Custom**, pilih kolom lalu klik **Tambah sebagai kriteria SAW**. Bobot awal dibagi rata dan bisa diedit; pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk setiap kategori berdasarkan aturan program.
+3. Pilih kolom yang ingin dinilai lalu klik **Tambah sebagai kriteria SAW**. Pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk tiap kategori.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
 6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
 7. Klik **Unduh hasil lengkap (CSV)** untuk menyimpan peringkat dan seluruh nilai kriteria ke `hasil_beasiswa.csv`.
-8. Pengaturan disimpan otomatis pada browser. Gunakan **Unduh konfigurasi (JSON)** untuk cadangan atau pindah perangkat; muat CSV yang sesuai sebelum mengimpor konfigurasi.
 
 ---
 

@@ -59,7 +59,8 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
    - **Fase 4 (Selesai)**: Konfigurasi analisis disimpan di `localStorage`, diekspor/diimpor sebagai JSON setelah validasi kolom, dan hasil CSV memuat identitas serta nilai setiap kriteria.
    - **Fase 5 (Selesai)**: Parser CSV mendukung kutip/escape, delimiter dan baris baru di field; deteksi preset memverifikasi seluruh kolom yang dipakai; uji regresi mandiri tersedia di `tests/regression.mjs`.
    - **Fase 6 (Selesai)**: Filter berbasis kolom memakai saran istilah beasiswa Indonesia.
-   - **Fase 7 (Berjalan)**: Dataset publik kelayakan beasiswa menjadi `data.csv`; Mode Custom meminta pengguna memilih kolom kriteria secara manual, membagi bobot awal rata, dan mengizinkan bobot diedit. Kolom kategori dipetakan ke skor angka per kategori sebelum SAW.
+   - **Fase 7 (Selesai)**: Dataset publik kelayakan beasiswa menjadi `data.csv`; pengguna memilih kolom kriteria manual, bobot awal dibagi rata dan bisa diedit. Kolom kategori dipetakan ke skor angka per kategori sebelum SAW.
+   - **Fase 8 (Selesai)**: UI disederhanakan menjadi alur data → kriteria/bobot → kuota → hasil; kontrol mode, filter, dan konfigurasi JSON dihapus dari alur utama.
 
 ---
 
