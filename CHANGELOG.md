@@ -8,6 +8,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Diubah
+- Memperkaya variasi warna di tema terang maupun gelap agar tidak terasa polos namun tetap modern, simpel, dan profesional: menambahkan token aksen harmonis (`--sky`, `--violet`, `--amber`, `--rose`, `--gold`, `--silver`, `--bronze`), latar ambient multi-tone lembut, garis aksen gradasi pada navbar, aksen warna atas pada kartu langkah aplikasi & metrik landing page, chip ikon berwarna pada kartu fungsi, badge medali peringkat 1–3 (emas/perak/perunggu), bar skor bergradasi, serta tint warna pada kartu rumus, contoh CSV, dan FAQ terbuka. Tujuan: memperkuat hierarki visual dan identitas antarmuka tanpa mengganggu keterbacaan atau mengubah logika sistem. File terdampak: `css/style.css`, `css/pages.css`, `index.html`.
+
 ### Ditambahkan
 - Menambahkan arsitektur multi-halaman: **Landing Page** (`index.html`) berisi informasi proyek, tujuan, fungsi utama, pratinjau peringkat animatif, metrik ringkas dengan *animated counter*, alur kerja 4 langkah, dan animasi *scroll reveal* (menghormati `prefers-reduced-motion`); halaman **Panduan & Metodologi SAW** (`panduan.html`); serta memindahkan aplikasi kalkulator seleksi ke `app.html`.
 - Menambahkan sistem **tema terang & gelap** dengan tombol toggle di navbar yang tersimpan di `localStorage` (`spk-saw-theme`), mengikuti preferensi sistem sebagai default, serta skrip inline ringan di `<head>` untuk mencegah kedipan tema awal.
