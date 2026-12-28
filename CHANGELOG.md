@@ -8,6 +8,11 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 
 ## [2026-12-28]
 
+### Ditambahkan
+- Menambahkan arsitektur multi-halaman: **Landing Page** (`index.html`) berisi informasi proyek, tujuan, fungsi utama, pratinjau peringkat animatif, metrik ringkas dengan *animated counter*, alur kerja 4 langkah, dan animasi *scroll reveal* (menghormati `prefers-reduced-motion`); halaman **Panduan & Metodologi SAW** (`panduan.html`); serta memindahkan aplikasi kalkulator seleksi ke `app.html`.
+- Menambahkan sistem **tema terang & gelap** dengan tombol toggle di navbar yang tersimpan di `localStorage` (`spk-saw-theme`), mengikuti preferensi sistem sebagai default, serta skrip inline ringan di `<head>` untuk mencegah kedipan tema awal.
+- Memperbarui palet warna menjadi tone modern, profesional, simpel, dan elegan (**Slate + Deep Indigo + Emerald Teal**) di seluruh halaman. Tujuan: memberikan kesan visual yang tidak datar, alur navigasi antar-halaman yang jelas, dan kenyamanan baca di mode terang maupun gelap tanpa mengubah logika inti SAW. File terdampak: `index.html`, `app.html`, `panduan.html`, `css/style.css`, `css/pages.css`, `js/theme.js`, `js/landing.js`, `js/main.js`, `README.md`, `AGENTS.md`.
+
 ### Diubah
 - Memperbarui tampilan antarmuka (UI/UX) menjadi tata letak 4 langkah berbasis kartu yang rapi, modern, responsif, dan informatif tanpa mengubah cara kerja inti sistem: menambahkan indikator tahapan (*stepper*), area unggah CSV beserta ringkasan statistik (baris, kandidat, kriteria), badge tipe **Benefit/Cost**, editor chip skor kategori, progres bar validasi bobot, penyorotan peringkat 3 besar, bar skor preferensi inline, status pil **Diterima/Cadangan**, sticky header tabel hasil, *empty state* yang jelas, footer ringkas rumus SAW, serta menyinkronkan teks `#bobot-desc` agar sesuai dukungan Benefit dan Cost. Tujuan: meningkatkan keterbacaan dan kemudahan penggunaan dengan tetap menjaga arsitektur zero-build/zero-dependency dan dukungan tema terang/gelap. File terdampak: `index.html`, `css/style.css`, `js/ui.js`, `js/main.js`, `README.md`.
 

@@ -3,183 +3,393 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SPK Beasiswa Prestasi (SAW)</title>
+  <title>SPK Beasiswa Prestasi — Metode SAW</title>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("spk-saw-theme");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
 </head>
-<body>
-  <div class="container">
-    <header class="hero">
-      <div class="hero-badge">Simple Additive Weighting (SAW)</div>
-      <h1>SPK Penerima Beasiswa Prestasi</h1>
-      <p class="hero-subtitle">Pilih data CSV, tentukan kriteria dan bobot penilaian, atur kuota penerima, lalu tinjau hasil peringkat secara transparan.</p>
-    </header>
+<body class="page-shell">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="Beranda SPK Beasiswa SAW">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/>
+            <path d="M6 10.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-5.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          SPK Beasiswa
+          <span>Metode SAW</span>
+        </span>
+      </a>
 
-    <nav class="stepper" aria-label="Tahapan seleksi">
-      <div class="step is-active" data-step="1">
-        <span class="step-num">1</span>
-        <span class="step-text">Data CSV</span>
-      </div>
-      <div class="step" data-step="2">
-        <span class="step-num">2</span>
-        <span class="step-text">Kriteria</span>
-      </div>
-      <div class="step" data-step="3">
-        <span class="step-num">3</span>
-        <span class="step-text">Bobot &amp; Kuota</span>
-      </div>
-      <div class="step" data-step="4">
-        <span class="step-num">4</span>
-        <span class="step-text">Hasil</span>
-      </div>
-    </nav>
+      <div class="nav-right">
+        <nav class="nav-links" id="nav-links" aria-label="Navigasi utama">
+          <a href="index.html" class="nav-link is-active">Beranda</a>
+          <a href="#tentang" class="nav-link">Tentang</a>
+          <a href="#fungsi" class="nav-link">Fungsi</a>
+          <a href="panduan.html" class="nav-link">Panduan</a>
+          <a href="app.html" class="nav-link">Aplikasi SAW</a>
+        </nav>
 
-    <main class="flow">
-      <!-- Langkah 1: Sumber Data -->
-      <section class="card" aria-labelledby="sec-data">
-        <div class="card-header">
-          <div>
-            <p class="step-kicker">Langkah 1</p>
-            <h2 id="sec-data">Sumber Data CSV</h2>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ubah tema" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span class="theme-label">Gelap</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="landing-hero">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid-lines"></div>
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow anim-in" style="--delay: 40ms">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Sistem Pendukung Keputusan • Simple Additive Weighting
           </div>
-          <span class="status-pill" id="data-pill" data-tone="neutral">Menunggu data</span>
+          <h1 class="landing-title anim-in" style="--delay: 120ms">
+            Seleksi Beasiswa yang <span class="text-gradient">Objektif, Cepat,</span> dan Transparan
+          </h1>
+          <p class="landing-lead anim-in" style="--delay: 200ms">
+            Aplikasi web statis untuk memeringkatkan calon penerima beasiswa secara adil menggunakan metode <strong>Simple Additive Weighting (SAW)</strong>. Mendukung kriteria <em>Benefit</em> maupun <em>Cost</em>, konversi kategori ke skor, hingga ekspor hasil CSV langsung di browser Anda.
+          </p>
+
+          <div class="hero-actions anim-in" style="--delay: 280ms">
+            <a href="app.html" class="btn btn-primary btn-lg">
+              Mulai Seleksi Beasiswa
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14m-6-6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a href="panduan.html" class="btn btn-secondary btn-lg">Baca Panduan SAW</a>
+          </div>
+
+          <div class="hero-meta anim-in" style="--delay: 360ms">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              100% lokal di browser
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Tanpa instalasi &amp; server
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              Dataset contoh tersedia
+            </span>
+          </div>
         </div>
 
-        <div class="data-layout">
-          <label class="upload-box" for="file">
-            <span class="upload-icon" aria-hidden="true">↑</span>
-            <span class="upload-title">Pilih file CSV dari perangkat</span>
-            <span class="upload-hint">Mendukung pemisah koma (<code>,</code>) atau titik koma (<code>;</code>)</span>
-            <input type="file" id="file" accept=".csv">
-          </label>
+        <!-- Animated visual mockup -->
+        <div class="hero-visual anim-in" style="--delay: 260ms">
+          <div class="preview-card" aria-label="Ilustrasi pratinjau pemeringkatan SAW">
+            <div class="preview-header">
+              <div>
+                <div class="preview-title">Pratinjau Pemeringkatan</div>
+                <div class="preview-sub">Ilustrasi output metode SAW</div>
+              </div>
+              <span class="preview-tag">Bobot 100%</span>
+            </div>
 
-          <div class="data-summary">
-            <p id="info" class="info-text">Belum ada data.</p>
-            <div class="stats-grid" aria-live="polite">
-              <div class="stat-item">
-                <span class="stat-label">Baris CSV</span>
-                <strong class="stat-value" id="stat-rows">0</strong>
+            <div class="preview-list">
+              <div class="preview-row is-top">
+                <span class="preview-rank">1</span>
+                <div class="preview-info">
+                  <div class="preview-name">Kandidat #19</div>
+                  <div class="preview-bar-track">
+                    <span class="preview-bar-fill" style="--target-width: 94%; --bar-delay: 420ms"></span>
+                  </div>
+                </div>
+                <div class="preview-score">
+                  <strong>0.9412</strong>
+                  <span>Diterima</span>
+                </div>
               </div>
-              <div class="stat-item">
-                <span class="stat-label">Kandidat</span>
-                <strong class="stat-value" id="stat-candidates">0</strong>
+
+              <div class="preview-row is-top">
+                <span class="preview-rank">2</span>
+                <div class="preview-info">
+                  <div class="preview-name">Kandidat #05</div>
+                  <div class="preview-bar-track">
+                    <span class="preview-bar-fill" style="--target-width: 87%; --bar-delay: 540ms"></span>
+                  </div>
+                </div>
+                <div class="preview-score">
+                  <strong>0.8745</strong>
+                  <span>Diterima</span>
+                </div>
               </div>
-              <div class="stat-item">
-                <span class="stat-label">Kriteria</span>
-                <strong class="stat-value" id="stat-criteria">0</strong>
+
+              <div class="preview-row">
+                <span class="preview-rank">3</span>
+                <div class="preview-info">
+                  <div class="preview-name">Kandidat #42</div>
+                  <div class="preview-bar-track">
+                    <span class="preview-bar-fill" style="--target-width: 72%; --bar-delay: 660ms"></span>
+                  </div>
+                </div>
+                <div class="preview-score">
+                  <strong>0.7218</strong>
+                  <span class="is-reserve">Cadangan</span>
+                </div>
               </div>
             </div>
+
+            <div class="preview-weights">
+              <span class="mini-pill">Nilai Rapor • Benefit</span>
+              <span class="mini-pill">Pendapatan • Cost</span>
+              <span class="mini-pill">Tanggungan • Benefit</span>
+            </div>
+          </div>
+
+          <div class="floating-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18m0-18l4 4m-4-4L8 7"/>
+            </svg>
+            Normalisasi otomatis &amp; anti pembagian nol
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Langkah 2: Pemetaan Kolom & Kriteria -->
-      <section class="card" id="mapping-section" aria-labelledby="sec-mapping">
-        <div class="card-header">
-          <div>
-            <p class="step-kicker">Langkah 2</p>
-            <h2 id="sec-mapping">Pemetaan Kolom &amp; Kriteria</h2>
-          </div>
-          <span class="header-meta">Benefit / Cost</span>
+    <!-- Key Metrics -->
+    <section class="metrics-band" aria-label="Ringkasan angka proyek">
+      <div class="metrics-grid">
+        <div class="metric-card" data-reveal style="--reveal-delay: 0ms">
+          <span class="metric-value" data-count="300">300</span>
+          <span class="metric-label">Baris dataset bawaan siap uji</span>
         </div>
-
-        <div class="field-grid">
-          <div class="field">
-            <label for="identity-col">Kolom identitas <span class="opt">(opsional)</span></label>
-            <select id="identity-col"></select>
-          </div>
-          <div class="field">
-            <label for="tie-breaker">Tie-breaker skor sama <span class="opt">(opsional)</span></label>
-            <select id="tie-breaker"></select>
-          </div>
-          <div class="field">
-            <label for="tie-order">Urutan tie-breaker</label>
-            <select id="tie-order">
-              <option value="desc">Tertinggi dahulu</option>
-              <option value="asc">Terendah dahulu</option>
-            </select>
-          </div>
+        <div class="metric-card" data-reveal style="--reveal-delay: 80ms">
+          <span class="metric-value" data-count="4">4</span>
+          <span class="metric-label">Langkah seleksi yang ringkas</span>
         </div>
-
-        <div class="add-criterion-panel">
-          <div class="field field-grow">
-            <label for="criterion-column">Tambahkan kolom sebagai kriteria SAW</label>
-            <select id="criterion-column"></select>
-          </div>
-          <button type="button" id="add-criterion" class="btn btn-primary">+ Tambah kriteria</button>
+        <div class="metric-card" data-reveal style="--reveal-delay: 160ms">
+          <span class="metric-value" data-count="2">2</span>
+          <span class="metric-label">Tipe kriteria (Benefit &amp; Cost)</span>
         </div>
-        <p id="criterion-note" class="helper-text"></p>
-
-        <p id="data-validation" class="callout" data-tone="info" aria-live="polite"></p>
-
-        <div class="table-wrap" id="mapping-rows"></div>
-      </section>
-
-      <!-- Langkah 3: Bobot Kriteria & Kuota -->
-      <section class="card" aria-labelledby="sec-weight">
-        <div class="card-header card-header-wrap">
-          <div>
-            <p class="step-kicker">Langkah 3</p>
-            <h2 id="sec-weight">Bobot Kriteria (%) &amp; Kuota</h2>
-          </div>
-          <div class="quota-box">
-            <label for="kuota">Kuota penerima</label>
-            <input type="number" id="kuota" value="50" min="1">
-          </div>
+        <div class="metric-card" data-reveal style="--reveal-delay: 240ms">
+          <span class="metric-value" data-count="100" data-suffix="%">100%</span>
+          <span class="metric-label">Privasi terjaga lokal di browser</span>
         </div>
+      </div>
+    </section>
 
-        <p id="bobot-desc" class="helper-text">Atur bobot setiap kriteria (Benefit: makin tinggi makin baik, Cost: makin rendah makin baik). Total bobot harus 100.</p>
+    <!-- Informasi Proyek & Tujuan -->
+    <section class="landing-section" id="tentang">
+      <div class="section-head" data-reveal>
+        <p class="section-kicker">Informasi Proyek</p>
+        <h2 class="section-title">Mengenal SPK Penerima Beasiswa</h2>
+        <p class="section-desc">
+          Proyek ini dirancang untuk membantu panitia sekolah, kampus, maupun lembaga beasiswa mengambil keputusan seleksi secara terukur menggunakan pendekatan multi-kriteria yang jelas dan mudah diaudit.
+        </p>
+      </div>
 
-        <div class="table-wrap weight-wrap">
-          <table id="bobot" class="weight-table"></table>
-        </div>
-
-        <div class="weight-status-box" id="weight-status-box" data-valid="false">
-          <div class="weight-status-top">
-            <p id="cr" aria-live="polite"></p>
-            <span class="weight-badge" id="weight-badge">Belum valid</span>
+      <div class="about-grid">
+        <article class="info-panel" data-reveal style="--reveal-delay: 0ms">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8h.01M11 12h1v4h1"/>
+            </svg>
           </div>
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="weight-bar-fill"></div>
+          <h3>Latar Belakang &amp; Arsitektur</h3>
+          <p>
+            Proses seleksi manual dengan banyak kriteria (akademik, ekonomi, dan kondisi keluarga) rentan memakan waktu dan bias subjektif. Aplikasi ini dibangun dengan HTML, CSS, dan Vanilla JavaScript (<strong>ES Modules</strong>) tanpa dependensi eksternal maupun proses <em>build</em>, sehingga ringan, cepat, dan mudah dipelihara.
+          </p>
+        </article>
+
+        <article class="info-panel" data-reveal style="--reveal-delay: 100ms">
+          <div class="panel-icon is-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="5"/>
+              <circle cx="12" cy="12" r="1"/>
+            </svg>
           </div>
-        </div>
-      </section>
+          <h3>Tujuan Pengembangan</h3>
+          <ul class="purpose-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Menyediakan alat bantu seleksi yang objektif dan dapat dipertanggungjawabkan.
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Mempercepat pengolahan data pendaftar berbasis CSV tanpa perlu rumus spreadsheet rumit.
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Menjaga fleksibilitas agar dapat digunakan pada berbagai skema dan struktur kolom beasiswa.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-      <!-- Langkah 4: Hasil Peringkat -->
-      <section class="card" aria-labelledby="sec-result">
-        <div class="card-header card-header-wrap">
-          <div>
-            <p class="step-kicker">Langkah 4</p>
-            <h2 id="sec-result">Hasil Peringkat</h2>
+    <!-- Fungsi & Fitur Utama -->
+    <section class="landing-section" id="fungsi">
+      <div class="section-head is-centered" data-reveal>
+        <p class="section-kicker">Fungsi Utama</p>
+        <h2 class="section-title">Semua yang Dibutuhkan untuk Seleksi SAW</h2>
+        <p class="section-desc">
+          Mulai dari pembacaan file CSV hingga pengunduhan daftar peringkat akhir, seluruh proses tersedia dalam satu alur kerja yang ringkas.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card" data-reveal style="--reveal-delay: 0ms">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h5"/>
+            </svg>
           </div>
-          <button type="button" id="unduh" class="btn btn-secondary">Unduh hasil lengkap (CSV)</button>
-        </div>
+          <h3>Impor CSV Fleksibel</h3>
+          <p>Mendeteksi pemisah koma atau titik koma otomatis, menghapus BOM UTF-8, serta mendukung tanda kutip dan baris baru dalam sel.</p>
+        </article>
 
-        <div class="result-meta">
-          <p class="helper-text" id="result-summary">Tabel menampilkan hingga kuota + 10 baris teratas sebagai pratinjau.</p>
-          <div class="legend" aria-label="Keterangan status">
-            <span class="legend-item"><span class="dot dot-ok"></span>Diterima</span>
-            <span class="legend-item"><span class="dot dot-reserve"></span>Cadangan</span>
+        <article class="feature-card" data-reveal style="--reveal-delay: 70ms">
+          <div class="panel-icon is-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M4 12h10M4 18h14"/>
+              <circle cx="18" cy="12" r="2"/>
+            </svg>
           </div>
+          <h3>Pemetaan Kriteria Dinamis</h3>
+          <p>Pilih kolom CSV secara bebas sebagai kriteria <strong>Benefit</strong> atau <strong>Cost</strong>, lengkap dengan opsi kolom identitas dan <em>tie-breaker</em>.</p>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay: 140ms">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M7 9h4m-4 4h10m-10 4h6"/>
+            </svg>
+          </div>
+          <h3>Konversi Data Kategori</h3>
+          <p>Kolom berbasis teks seperti status kepemilikan rumah dapat langsung diberi skor angka per kategori sebelum dihitung oleh mesin SAW.</p>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay: 0ms">
+          <div class="panel-icon is-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M3 12h18"/>
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+          </div>
+          <h3>Pembobotan Seimbang &amp; Validasi</h3>
+          <p>Bobot otomatis dibagi rata setiap kriteria ditambah atau dihapus, bisa diedit manual, dan divalidasi real-time agar tepat berjumlah 100%.</p>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay: 70ms">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l6-6 4 4 8-8"/>
+              <path d="M17 7h4v4"/>
+            </svg>
+          </div>
+          <h3>Pemeringkatan &amp; Kuota Otomatis</h3>
+          <p>Normalisasi matriks SAW dengan pengaman pembagian nol, memisahkan kandidat <strong>Diterima</strong> dan <strong>Cadangan</strong> sesuai kuota yang ditentukan.</p>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay: 140ms">
+          <div class="panel-icon is-teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <path d="M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+          </div>
+          <h3>Ekspor Hasil Lengkap</h3>
+          <p>Unduh hasil seleksi ke file <code>hasil_beasiswa.csv</code> berisi peringkat, identitas, nilai tiap kriteria, skor akhir, dan status kelulusan.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Cara Kerja -->
+    <section class="landing-section">
+      <div class="section-head is-centered" data-reveal>
+        <p class="section-kicker">Alur Kerja</p>
+        <h2 class="section-title">Empat Langkah dari Data ke Keputusan</h2>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="workflow-card" data-reveal style="--reveal-delay: 0ms">
+          <span class="workflow-num">1</span>
+          <h3>Siapkan Data CSV</h3>
+          <p>Gunakan dataset bawaan yang termuat otomatis atau unggah file CSV kandidat milik Anda.</p>
         </div>
-
-        <div class="table-wrap result-wrap">
-          <table id="hasil" class="result-table"></table>
+        <div class="workflow-card" data-reveal style="--reveal-delay: 80ms">
+          <span class="workflow-num">2</span>
+          <h3>Pilih Kriteria</h3>
+          <p>Tentukan kolom penilaian, tipe Benefit/Cost, serta skor angka untuk kolom kategori.</p>
         </div>
-      </section>
-    </main>
+        <div class="workflow-card" data-reveal style="--reveal-delay: 160ms">
+          <span class="workflow-num">3</span>
+          <h3>Atur Bobot &amp; Kuota</h3>
+          <p>Sesuaikan persentase bobot hingga total 100% dan masukkan jumlah kuota penerima.</p>
+        </div>
+        <div class="workflow-card" data-reveal style="--reveal-delay: 240ms">
+          <span class="workflow-num">4</span>
+          <h3>Tinjau &amp; Unduh</h3>
+          <p>Lihat peringkat kandidat secara langsung lalu ekspor laporan lengkap ke format CSV.</p>
+        </div>
+      </div>
+    </section>
 
-    <footer class="footer">
-      <p>Seluruh proses perhitungan SAW berjalan lokal di browser Anda — data CSV tidak dikirim ke server.</p>
-      <p class="footer-formula">
-        <span><strong>Benefit:</strong> x / max</span>
-        <span aria-hidden="true">•</span>
-        <span><strong>Cost:</strong> min / x</span>
-        <span aria-hidden="true">•</span>
-        <span><strong>Skor:</strong> Σ (bobot × normalisasi)</span>
-      </p>
-    </footer>
-  </div>
+    <!-- CTA -->
+    <section class="landing-section">
+      <div class="cta-banner" data-reveal>
+        <div>
+          <h2>Siap Memulai Seleksi Beasiswa?</h2>
+          <p>Buka aplikasi perhitungan SAW sekarang dan coba langsung menggunakan dataset contoh 300 baris atau data CSV Anda sendiri.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="app.html" class="btn btn-primary btn-lg">Buka Aplikasi SAW</a>
+          <a href="panduan.html" class="btn btn-secondary btn-lg">Pelajari Rumus</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <script type="module" src="js/main.js"></script>
+  <footer class="site-footer">
+    <span>© 2026 SPK Penerima Beasiswa Prestasi — Metode SAW</span>
+    <div class="footer-links">
+      <a href="index.html">Beranda</a>
+      <a href="app.html">Aplikasi SAW</a>
+      <a href="panduan.html">Panduan</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
 </body>
 </html>

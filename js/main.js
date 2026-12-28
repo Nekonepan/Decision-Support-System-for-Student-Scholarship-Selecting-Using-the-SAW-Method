@@ -7,6 +7,7 @@ import {
   getCriterionDefaults,
 } from "./mapper.js";
 import { calculateSAW } from "./saw.js";
+import { initTheme } from "./theme.js";
 import {
   $,
   renderCustomMapping,
@@ -178,6 +179,7 @@ function bindEvents() {
 }
 
 function init() {
+  initTheme();
   bindEvents();
   renderAll();
   fetch("data.csv")

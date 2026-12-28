@@ -16,7 +16,8 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
 - **Ekspor Hasil Lengkap**: CSV memuat peringkat, identitas, seluruh nilai kriteria, skor, dan status.
-- **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).
+- **Multi-Halaman & Landing Page**: Beranda (`index.html`) menampilkan informasi proyek, tujuan, fungsi utama, dan animasi halus; halaman **Panduan** (`panduan.html`) menjelaskan rumus SAW & format CSV; aplikasi seleksi tersedia di `app.html`.
+- **Tema Terang & Gelap (Toggle)**: Tombol pergantian tema di bilah navigasi dengan palet modern Slate–Indigo–Teal yang tersimpan otomatis di `localStorage` dan mengikuti preferensi sistem pengguna (`prefers-color-scheme`).
 
 ---
 
@@ -86,16 +87,24 @@ Uji regresi fungsi murni dapat dijalankan dengan `node tests/regression.mjs`.
 ```text
 .
 ├── css/
-│   └── style.css       # Gaya tampilan, tabel, dan tema terang/gelap
+│   ├── style.css       # Gaya global, navbar, tombol tema, tabel aplikasi, dan palet terang/gelap
+│   └── pages.css       # Gaya & animasi untuk landing page dan halaman panduan
 ├── js/
 │   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
 │   ├── csv.js          # Parser CSV generik serta generator & pengunduh CSV hasil
+│   ├── landing.js      # Animasi scroll reveal dan penghitung angka untuk landing page & panduan
 │   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, pemetaan kolom, filter dinamis)
 │   ├── presets.js      # Adaptor preset dataset bawaan (ACADEMIC_PRESET) & deteksi kecocokan header
 │   ├── saw.js          # Mesin SAW generik (validasi bobot, normalisasi benefit & cost, ranking)
+│   ├── theme.js        # Pengaturan tema terang/gelap (localStorage + preferensi sistem) & menu mobile
 │   ├── ui.js           # Fungsi rendering elemen DOM dan tabel HTML dinamis
 │   └── main.js         # State aplikasi, event listener, inisialisasi, dan auto-load data.csv
-├── index.html          # Halaman utama aplikasi
+├── tests/
+│   └── regression.mjs  # Uji regresi fungsi murni tanpa dependensi eksternal
+├── index.html          # Landing page (informasi proyek, tujuan, fungsi, dan animasi)
+├── app.html            # Halaman utama aplikasi SPK seleksi beasiswa SAW
+├── panduan.html        # Halaman panduan, rumus SAW, format CSV, dan FAQ
+├── data.csv            # Dataset contoh bawaan (300 baris)
 ├── LICENSE             # Lisensi MIT
 └── README.md           # Dokumentasi proyek
 ```
@@ -124,7 +133,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 
 ## Cara Menggunakan
 
-1. Buka aplikasi melalui browser.
+1. Buka `index.html` melalui browser untuk melihat landing page, lalu klik **Mulai Seleksi Beasiswa** (atau buka langsung `app.html`).
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
 3. Pilih kolom yang ingin dinilai lalu klik **Tambah sebagai kriteria SAW**. Pilih Benefit atau Cost sesuai aturan beasiswa. Jika kolom berupa kategori teks, isi nilai angka untuk tiap kategori.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
@@ -137,7 +146,7 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 
 Proyek ini sepenuhnya statis dan menggunakan path relatif untuk seluruh aset (`css/style.css`, `js/main.js`, import antar-modul, dan `data.csv`). Untuk mendeploy via GitHub Actions ke GitHub Pages:
 
-- Pastikan seluruh isi root repositori (`index.html`, folder `css/`, dan folder `js/`) ikut diunggah sebagai artefak Pages.
+- Pastikan seluruh isi root repositori (`index.html`, `app.html`, `panduan.html`, `data.csv`, folder `css/`, dan folder `js/`) ikut diunggah sebagai artefak Pages.
 - Tidak diperlukan perintah instalasi paket ataupun proses *build*.
 
 ---

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panduan &amp; Metodologi SAW — SPK Beasiswa Prestasi</title>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("spk-saw-theme");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="page-shell">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="Beranda SPK Beasiswa SAW">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/>
+            <path d="M6 10.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-5.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          SPK Beasiswa
+          <span>Metode SAW</span>
+        </span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" id="nav-links" aria-label="Navigasi utama">
+          <a href="index.html" class="nav-link">Beranda</a>
+          <a href="panduan.html" class="nav-link is-active">Panduan</a>
+          <a href="app.html" class="nav-link">Aplikasi SAW</a>
+        </nav>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ubah tema" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span class="theme-label">Gelap</span>
+        </button>
+
+        <button type="button" id="nav-menu-btn" class="nav-menu-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero" data-reveal>
+      <div class="hero-badge">Dokumentasi Singkat</div>
+      <h1>Panduan &amp; Metodologi SAW</h1>
+      <p class="hero-subtitle">Penjelasan rumus normalisasi, format file CSV input maupun output, serta tips penggunaan agar hasil seleksi akurat dan mudah ditinjau.</p>
+    </div>
+
+    <div class="flow">
+      <section class="card" data-reveal>
+        <div class="card-header">
+          <div>
+            <p class="step-kicker">Metodologi</p>
+            <h2>Rumus Simple Additive Weighting (SAW)</h2>
+          </div>
+        </div>
+        <p class="helper-text" style="margin-top:0">
+          Metode SAW mencari penjumlahan terbobot dari rating kinerja setiap kandidat pada seluruh kriteria. Sebelum dijumlahkan, setiap nilai dinormalisasi agar berada pada skala yang sebanding.
+        </p>
+
+        <div class="guide-grid">
+          <div class="formula-card">
+            <h3><span class="badge badge-benefit">Benefit</span> Makin tinggi makin baik</h3>
+            <div class="formula-box">r<sub>ij</sub> = x<sub>ij</sub> / max(x<sub>j</sub>)</div>
+            <p class="helper-text">Contoh: nilai rapor, IPK, atau jumlah tanggungan keluarga. Jika nilai maksimum bernilai 0, hasil normalisasi diamankan menjadi 0.</p>
+          </div>
+          <div class="formula-card">
+            <h3><span class="badge badge-cost">Cost</span> Makin rendah makin baik</h3>
+            <div class="formula-box">r<sub>ij</sub> = min<sub>positif</sub>(x<sub>j</sub>) / x<sub>ij</sub></div>
+            <p class="helper-text">Contoh: pendapatan orang tua atau daya listrik. Nilai 0 diperlakukan sebagai biaya terbaik (skor normalisasi 1).</p>
+          </div>
+        </div>
+
+        <div class="formula-card" style="margin-top: 16px;">
+          <h3>Skor Preferensi Akhir</h3>
+          <div class="formula-box">V<sub>i</sub> = Σ ( w<sub>j</sub> × r<sub>ij</sub> ) &nbsp; dengan &nbsp; w<sub>j</sub> = bobot<sub>j</sub> / 100 &nbsp; dan &nbsp; Σ bobot<sub>j</sub> = 100</div>
+          <p class="helper-text">Apabila dua kandidat memiliki skor akhir yang sama persis, penentuan urutan dapat dibantu menggunakan kolom <em>tie-breaker</em> (tertinggi atau terendah dahulu).</p>
+        </div>
+      </section>
+
+      <section class="card" data-reveal>
+        <div class="card-header">
+          <div>
+            <p class="step-kicker">Format Data</p>
+            <h2>Struktur CSV Input &amp; Output</h2>
+          </div>
+        </div>
+        <p class="helper-text" style="margin-top:0">
+          Dataset bawaan (<code>data.csv</code>) berisi 300 baris dengan kolom berikut. Anda juga dapat mengunggah file CSV lain dengan struktur kolom bebas.
+        </p>
+        <pre class="code-sample">No,Pendapatan_Orang_Tua,Jumlah_Tanggungan,Nilai_Rapor,Status_Kepemilikan_Rumah,Daya_Listrik
+1,1500000,4,85,Mengontrak,450
+2,4500000,2,78,Milik Sendiri,1300</pre>
+        <p class="helper-text">
+          File hasil unduhan (<code>hasil_beasiswa.csv</code>) memuat seluruh kandidat yang lolos validasi beserta peringkat, identitas, nilai tiap kriteria, skor akhir (4 desimal), dan status (<strong>Diterima</strong> atau <strong>Cadangan</strong>).
+        </p>
+      </section>
+
+      <section class="card" data-reveal>
+        <div class="card-header">
+          <div>
+            <p class="step-kicker">Tanya Jawab</p>
+            <h2>Pertanyaan Umum</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Apakah data CSV saya dikirim ke server?</summary>
+            <p>Tidak. Seluruh proses parsing, validasi, normalisasi, dan pemeringkatan dijalankan sepenuhnya di browser Anda menggunakan JavaScript lokal.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana jika ada kolom berupa teks seperti status rumah?</summary>
+            <p>Saat Anda menambahkannya sebagai kriteria, aplikasi akan menampilkan input skor angka untuk setiap kategori unik (misalnya <em>Milik Sendiri = 1</em>, <em>Mengontrak = 2</em>, <em>Menumpang = 3</em>) yang dapat Anda ubah bebas.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Mengapa tabel hasil tidak menampilkan peringkat?</summary>
+            <p>Pastikan minimal satu kriteria telah ditambahkan pada Langkah 2, tersedia kandidat dengan nilai valid, dan total bobot pada Langkah 3 tepat berjumlah <strong>100%</strong> tanpa nilai negatif.</p>
+          </details>
+        </div>
+      </section>
+
+      <div class="cta-banner" data-reveal>
+        <div>
+          <h2>Siap Mencoba Perhitungan?</h2>
+          <p>Lanjutkan ke halaman aplikasi untuk memuat dataset dan mendapatkan hasil pemeringkatan beasiswa.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="app.html" class="btn btn-primary btn-lg">Buka Aplikasi SAW</a>
+          <a href="index.html" class="btn btn-secondary btn-lg">Kembali ke Beranda</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 SPK Penerima Beasiswa Prestasi — Metode SAW</span>
+    <div class="footer-links">
+      <a href="index.html">Beranda</a>
+      <a href="app.html">Aplikasi SAW</a>
+      <a href="panduan.html">Panduan</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>

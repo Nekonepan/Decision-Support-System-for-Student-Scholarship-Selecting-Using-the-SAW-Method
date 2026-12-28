@@ -17,19 +17,25 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 
 ```text
 .
-├── index.html          # Struktur HTML utama, memuat css/style.css dan js/main.js
+├── index.html          # Landing page (informasi proyek, tujuan, fungsi, dan animasi)
+├── app.html            # Aplikasi utama SPK seleksi beasiswa, memuat css/style.css dan js/main.js
+├── panduan.html        # Halaman panduan, rumus SAW, format CSV, dan FAQ
 ├── css/
-│   └── style.css       # Styling global, tabel, dan dukungan tema terang/gelap
+│   ├── style.css       # Styling global, navbar, tema terang/gelap (Slate–Indigo–Teal), dan tabel aplikasi
+│   └── pages.css       # Styling & animasi landing page serta halaman panduan
 ├── js/
 │   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
 │   ├── csv.js          # Parser CSV generik (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
+│   ├── landing.js      # Animasi scroll reveal dan counter angka untuk halaman statis
 │   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, column mapping, filter dinamis)
 │   ├── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) dan auto-deteksi header preset
 │   ├── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
+│   ├── theme.js        # Toggle tema terang/gelap (localStorage + prefers-color-scheme) & menu mobile
 │   ├── ui.js           # Fungsi rendering DOM murni (mode UI, mapping kolom, filter, bobot, tabel hasil)
 │   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
 ├── tests/
 │   └── regression.mjs  # Uji regresi fungsi murni tanpa dependensi eksternal
+├── data.csv            # Dataset contoh bawaan (300 baris)
 ├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
 ├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
 ├── README.md           # Dokumentasi lengkap pengguna & pengembang
