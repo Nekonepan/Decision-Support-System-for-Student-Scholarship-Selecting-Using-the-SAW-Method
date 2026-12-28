@@ -23,9 +23,10 @@ Dokumen ini menjadi pedoman wajib bagi setiap AI Agent yang membaca, memodifikas
 ├── js/
 │   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
 │   ├── csv.js          # Parser CSV generik (`,` / `;`, strip BOM UTF-8), builder CSV hasil, helper download
-│   ├── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) ke format kandidat generik
+│   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, column mapping, filter dinamis)
+│   ├── presets.js      # Adaptor preset dataset (ACADEMIC_PRESET) dan auto-deteksi header preset
 │   ├── saw.js          # Mesin inti SAW generik (validasi bobot, benefit & cost, ranking, tie-breaker)
-│   ├── ui.js           # Fungsi rendering DOM murni (tabel bobot, status, info, tabel hasil dinamis)
+│   ├── ui.js           # Fungsi rendering DOM murni (mode UI, mapping kolom, filter, bobot, tabel hasil)
 │   └── main.js         # State aplikasi, binding event DOM, inisialisasi, dan auto-load data.csv
 ├── AGENTS.md           # Aturan & panduan arsitektur untuk AI Agent (file ini)
 ├── CHANGELOG.md        # Catatan riwayat seluruh perubahan proyek
@@ -51,8 +52,8 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
 
 3. **Roadmap Bertahap yang Direkomendasikan**
    - **Fase 1 (Selesai)**: Pisahkan ekstraksi dataset bawaan ke `js/presets.js` (`ACADEMIC_PRESET`) dan ubah `js/saw.js` menjadi mesin generik (`calculateSAW` dengan dukungan `benefit` & `cost`, pengaman pembagian nol, serta *tie-breaker* terkonfigurasi).
-   - **Fase 2 (Berikutnya)**: Tambahkan UI *column mapping* dan filter dinamis setelah CSV dibaca.
-   - **Fase 3**: Perkuat validasi data kotor (nilai kosong/non-angka), pengaman nilai `0` pada kriteria *cost*, dan pemilihan kolom identitas/*tie-breaker*.
+   - **Fase 2 (Selesai)**: Tambahkan modul `js/mapper.js` serta UI *column mapping* (Mode Custom) dan filter dinamis (`=`, `≠`, `≥`, `≤`) setelah CSV dibaca, lengkap dengan deteksi otomatis preset vs custom.
+   - **Fase 3 (Berikutnya)**: Perkuat validasi data kotor (nilai kosong/non-angka), pengaman nilai `0` pada kriteria *cost*, dan pemilihan kolom identitas/*tie-breaker*.
    - **Fase 4**: Tambahkan simpan/muat konfigurasi (JSON/`localStorage`) serta ekspor CSV lengkap dengan kolom identitas dan nilai kriteria.
 
 ---

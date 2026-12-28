@@ -86,3 +86,17 @@ export const ACADEMIC_PRESET = {
       });
   },
 };
+
+/**
+ * Check whether CSV headers match a preset's required columns.
+ *
+ * @param {string[]} headers
+ * @param {{ requiredColumns: string[] }} [preset=ACADEMIC_PRESET]
+ * @returns {boolean}
+ */
+export function matchesPreset(headers, preset = ACADEMIC_PRESET) {
+  return (
+    Array.isArray(headers) &&
+    preset.requiredColumns.every((col) => headers.includes(col))
+  );
+}

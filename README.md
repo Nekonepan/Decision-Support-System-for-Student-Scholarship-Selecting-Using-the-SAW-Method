@@ -8,11 +8,14 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 
 ## Fitur Utama
 
-- **Impor Data CSV**: Mendukung unggah file `.csv` dengan pemisah koma (`,`) maupun titik koma (`;`), termasuk penghapusan BOM UTF-8 secara otomatis.
+- **Impor Data CSV Fleksibel (Mode Preset & Mode Custom)**:
+  - Mendukung unggah file `.csv` dengan pemisah koma (`,`) maupun titik koma (`;`), termasuk penghapusan BOM UTF-8 secara otomatis.
+  - **Mode Preset (Akademik)**: Aktif otomatis jika file CSV sesuai dengan format dataset akademik bawaan.
+  - **Mode Custom (Column Mapping)**: Aktif otomatis untuk dataset dengan struktur kolom berbeda; pengguna dapat memilih kolom identitas, memetakan kolom CSV menjadi kriteria dinamis (`Benefit` atau `Cost`), serta menambah/menghapus kriteria langsung di UI.
 - **Auto-load Dataset**: Jika file `data.csv` tersedia di root proyek, aplikasi otomatis memuatnya saat halaman dibuka.
-- **Filter Kandidat Fleksibel**:
-  - Menyaring mahasiswa berstatus `Enrolled` (aktif).
-  - Menyaring mahasiswa yang belum pernah menerima beasiswa (`Scholarship holder = 0`).
+- **Filter Kandidat Preset & Filter Dinamis**:
+  - Pada Mode Preset: menyaring mahasiswa berstatus `Enrolled` dan yang belum pernah menerima beasiswa (`Scholarship holder = 0`).
+  - Pada Mode Custom: mendukung penambahan aturan filter dinamis berdasarkan kolom CSV dengan operator `=`, `≠`, `≥`, dan `≤`.
 - **Pengaturan Bobot Interaktif**: Bobot empat kriteria dapat diubah langsung di UI dengan validasi otomatis (total harus `100%` dan tidak boleh bernilai negatif).
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
@@ -63,17 +66,15 @@ Mesin inti SAW pada [js/saw.js](js/saw.js) mendukung kriteria bertipe **benefit*
 
 ### Input (`data.csv` atau file unggahan pengguna)
 
-Parser mendeteksi delimiter `;` atau `,` dari baris header. Kolom yang digunakan oleh aplikasi:
+Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung dua skema input:
 
-- **Kolom wajib** (divalidasi saat file dibaca):
-  - `Admission grade`
-  - `Target`
-- **Kolom filter & perhitungan kriteria**:
-  - `Target` — bernilai `"Enrolled"` untuk mahasiswa aktif
-  - `Scholarship holder` — bernilai `0` jika belum menerima beasiswa
-  - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
-  - `Curricular units 1st sem (approved)` & `Curricular units 2nd sem (approved)`
-  - `Curricular units 1st sem (grade)` & `Curricular units 2nd sem (grade)`
+1. **Mode Preset (`ACADEMIC_PRESET`)** — aktif otomatis bila header memiliki kolom wajib `Admission grade` dan `Target`. Kolom lain yang digunakan untuk filter & perhitungan:
+   - `Target` — bernilai `"Enrolled"` untuk mahasiswa aktif
+   - `Scholarship holder` — bernilai `0` jika belum menerima beasiswa
+   - `Curricular units 1st sem (enrolled)` & `Curricular units 2nd sem (enrolled)`
+   - `Curricular units 1st sem (approved)` & `Curricular units 2nd sem (approved)`
+   - `Curricular units 1st sem (grade)` & `Curricular units 2nd sem (grade)`
+2. **Mode Custom (*Column Mapping*)** — aktif otomatis untuk file CSV dengan kolom apa pun di luar preset bawaan. Kolom numerik akan dideteksi sebagai saran awal kriteria, dan pengguna bebas menyesuaikan pemetaan kolom, tipe (`Benefit`/`Cost`), kolom identitas, serta filter dinamis.
 
 ### Output (`hasil_beasiswa.csv`)
 
@@ -98,7 +99,8 @@ peringkat,no_data,skor,status
 ├── js/
 │   ├── config.js       # Konstanta global aplikasi (batas pratinjau, toleransi bobot)
 │   ├── csv.js          # Parser CSV generik serta generator & pengunduh CSV hasil
-│   ├── presets.js      # Adaptor preset dataset bawaan (ACADEMIC_PRESET) ke model kandidat SAW
+│   ├── mapper.js       # Adaptor mode custom (deteksi kolom numerik, pemetaan kolom, filter dinamis)
+│   ├── presets.js      # Adaptor preset dataset bawaan (ACADEMIC_PRESET) & deteksi kecocokan header
 │   ├── saw.js          # Mesin SAW generik (validasi bobot, normalisasi benefit & cost, ranking)
 │   ├── ui.js           # Fungsi rendering elemen DOM dan tabel HTML dinamis
 │   └── main.js         # State aplikasi, event listener, inisialisasi, dan auto-load data.csv
@@ -133,10 +135,11 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 
 1. Buka aplikasi melalui browser.
 2. Pilih file dataset `.csv` melalui tombol input file (atau letakkan `data.csv` di root proyek agar termuat otomatis).
-3. Atur filter kandidat (`Hanya mahasiswa berstatus Enrolled`, `Hanya yang belum menerima beasiswa`) dan jumlah **Kuota**.
-4. Sesuaikan persentase **Bobot kriteria (%)** jika diperlukan (pastikan total bobot tepat `100` dan tidak bernilai negatif).
-5. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
-6. Klik **Unduh hasil (CSV)** untuk menyimpan seluruh hasil pemeringkatan ke `hasil_beasiswa.csv`.
+3. Aplikasi otomatis memilih **Mode Preset** (jika cocok dengan dataset akademik bawaan) atau **Mode Custom** (jika struktur kolom berbeda).
+4. Pada **Mode Custom**, pilih kolom identitas (opsional), atur pemetaan kolom ke kriteria (`Benefit`/`Cost`), dan tambahkan filter dinamis bila diperlukan. Pada **Mode Preset**, gunakan checkbox filter status dan penerima beasiswa.
+5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
+6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
+7. Klik **Unduh hasil (CSV)** untuk menyimpan seluruh hasil pemeringkatan ke `hasil_beasiswa.csv`.
 
 ---
 

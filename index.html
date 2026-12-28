@@ -11,14 +11,43 @@
   <p>Pilih file data, atur bobot kriteria, lalu lihat peringkatnya.</p>
   <input type="file" id="file" accept=".csv">
   <p id="info">Belum ada data.</p>
+
+  <div class="mode-switch">
+    <button type="button" id="mode-preset" class="active">Mode Preset (Akademik)</button>
+    <button type="button" id="mode-custom">Mode Custom (Pemetaan Kolom)</button>
+  </div>
+  <p id="mode-note" class="muted"></p>
+
+  <div id="preset-filters">
+    <p>
+      <label><input type="checkbox" id="aktif" checked> Hanya mahasiswa berstatus Enrolled</label><br>
+      <label><input type="checkbox" id="belum" checked> Hanya yang belum menerima beasiswa</label>
+    </p>
+  </div>
+
+  <div id="custom-filters" hidden>
+    <h2>Filter dinamis</h2>
+    <div id="filter-rows"></div>
+    <p><button type="button" id="add-filter">+ Tambah Filter</button></p>
+  </div>
+
   <p>
-    <label><input type="checkbox" id="aktif" checked> Hanya mahasiswa berstatus Enrolled</label><br>
-    <label><input type="checkbox" id="belum" checked> Hanya yang belum menerima beasiswa</label><br>
     <label>Kuota <input type="number" id="kuota" value="50" min="1" style="width:80px"></label>
   </p>
 
+  <section id="mapping-section" hidden>
+    <h2>Pemetaan kolom &amp; kriteria</h2>
+    <p>
+      <label>Kolom identitas (opsional):
+        <select id="identity-col"></select>
+      </label>
+    </p>
+    <div class="w" id="mapping-rows"></div>
+    <p><button type="button" id="add-criterion">+ Tambah Kriteria</button></p>
+  </section>
+
   <h2>Bobot kriteria (%)</h2>
-  <p>Semua kriteria bertipe benefit (makin tinggi makin baik). Total bobot harus 100.</p>
+  <p id="bobot-desc">Semua kriteria bertipe benefit (makin tinggi makin baik). Total bobot harus 100.</p>
   <div class="w"><table id="bobot"></table></div>
   <p id="cr"></p>
 

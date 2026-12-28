@@ -9,15 +9,19 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 ## [2026-12-28]
 
 ### Ditambahkan
-- **Fase 1 Hybrid Architecture**: Menambahkan modul adaptor preset [js/presets.js](js/presets.js) (`ACADEMIC_PRESET`) untuk memisahkan ekstraksi dataset akademik bawaan dari mesin inti SAW.
-- Mendukung kriteria bertipe **cost** ($\min / x_{ij}$), pengaman pembagian nol (`0`), dan opsi *tie-breaker* dinamis (`tieBreakerId`, `tieBreakerOrder`) pada mesin SAW generik [js/saw.js](js/saw.js) (`calculateSAW`).
+- **Fase 2 Hybrid Architecture**: Menambahkan modul [js/mapper.js](js/mapper.js) untuk pemetaan kolom kustom (*column mapping*), deteksi kolom numerik otomatis (`detectNumericColumns`), penyeimbang bobot awal (`buildBalancedWeights`), dan filter dinamis (`=`, `≠`, `≥`, `≤`).
+- Menambahkan UI pemilihan mode (**Mode Preset** vs **Mode Custom**), panel pemetaan kolom & kriteria dinamis (`Benefit`/`Cost`), pemilihan kolom identitas opsional, serta panel filter dinamis pada [index.html](index.html), [css/style.css](css/style.css), [js/ui.js](js/ui.js), dan [js/main.js](js/main.js).
+- Menambahkan helper `matchesPreset` pada [js/presets.js](js/presets.js) untuk mendeteksi kecocokan header CSV dengan preset bawaan secara otomatis.
+- **Fase 1 Hybrid Architecture**: Menambahkan modul adaptor preset [js/presets.js](js/presets.js) (`ACADEMIC_PRESET`) untuk memisahkan ekstraksi dataset akademik bawaan dari mesin inti SAW. (`c0e090d`)
+- Mendukung kriteria bertipe **cost** ($\min / x_{ij}$), pengaman pembagian nol (`0`), dan opsi *tie-breaker* dinamis (`tieBreakerId`, `tieBreakerOrder`) pada mesin SAW generik [js/saw.js](js/saw.js) (`calculateSAW`). (`c0e090d`)
 - Membuat [AGENTS.md](AGENTS.md) berisi panduan arsitektur, aturan teknis ES Modules & relative path untuk GitHub Pages, roadmap pendekatan **hybrid**, dan kewajiban pencatatan perubahan untuk AI Agent. (`690142b`)
 - Membuat [CHANGELOG.md](CHANGELOG.md) sebagai log resmi riwayat perubahan proyek. (`690142b`)
 - Menambahkan dokumentasi lengkap proyek pada [README.md](README.md) (fitur, rumus SAW, format CSV input/output, struktur proyek, cara menjalankan lokal, dan deployment GitHub Pages). (`2e6f9ca`)
 
 ### Diubah
-- Merefaktor [js/saw.js](js/saw.js) menjadi mesin SAW generik yang *data-agnostic*, serta menyesuaikan [js/config.js](js/config.js), [js/csv.js](js/csv.js), [js/ui.js](js/ui.js), dan [js/main.js](js/main.js) agar menggunakan definisi kriteria dan preset secara dinamis tanpa mengubah perilaku preset bawaan.
-- Memperbarui [AGENTS.md](AGENTS.md) dan [README.md](README.md) untuk mencerminkan modul `js/presets.js`, dukungan kriteria `benefit` & `cost`, serta status Fase 1 yang telah selesai.
+- Memperbarui [js/csv.js](js/csv.js) agar menerima CSV dengan kolom bebas saat tidak ada `requiredColumns`, menyaring baris kosong, serta meng-escape field CSV hasil saat berisi tanda baca khusus.
+- Memperbarui [AGENTS.md](AGENTS.md) dan [README.md](README.md) untuk mendokumentasikan modul [js/mapper.js](js/mapper.js), alur Mode Preset & Mode Custom, serta status penyelesaian Fase 2.
+- Merefaktor [js/saw.js](js/saw.js) menjadi mesin SAW generik yang *data-agnostic*, serta menyesuaikan [js/config.js](js/config.js), [js/csv.js](js/csv.js), [js/ui.js](js/ui.js), dan [js/main.js](js/main.js) agar menggunakan definisi kriteria dan preset secara dinamis tanpa mengubah perilaku preset bawaan. (`c0e090d`)
 - Memecah kode monolitik [index.html](index.html) menjadi arsitektur modular tanpa build step (`css/style.css`, `js/config.js`, `js/csv.js`, `js/saw.js`, `js/ui.js`, `js/main.js`) dengan mempertahankan perilaku aplikasi sebelumnya. (`22481fe`)
 
 ### Riwayat Awal

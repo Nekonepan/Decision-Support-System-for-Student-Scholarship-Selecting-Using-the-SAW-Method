@@ -11,16 +11,23 @@ export function parseCSV(text, requiredColumns = []) {
   if (!trimmed) {
     return {
       ok: false,
-      error: "Kolom tidak cocok. Pilih file data.csv yang benar.",
+      error: "File CSV kosong atau tidak dapat dibaca.",
     };
   }
 
-  const lines = trimmed.split(/\r?\n/);
+  const lines = trimmed.split(/\r?\n/).filter((line) => line.trim() !== "");
   const delimiter = lines[0].includes(";") ? ";" : ",";
   const splitLine = (line) =>
     line.split(delimiter).map((value) => value.replace(/"/g, "").trim());
 
-  const headers = splitLine(lines[0]);
+  const headers = splitLine(lines[0]).filter((header) => header !== "");
+  if (!headers.length) {
+    return {
+      ok: false,
+      error: "Header kolom CSV tidak ditemukan.",
+    };
+  }
+
   const hasRequiredColumns = requiredColumns.every((col) =>
     headers.includes(col)
   );
@@ -34,12 +41,26 @@ export function parseCSV(text, requiredColumns = []) {
   const data = lines.slice(1).map((line, index) => {
     const values = splitLine(line);
     const row = Object.fromEntries(
-      values.map((value, colIndex) => [headers[colIndex], value])
+      headers.map((header, colIndex) => [header, values[colIndex] ?? ""])
     );
     return { id: index + 1, ...row };
   });
 
   return { ok: true, headers, data };
+}
+
+/**
+ * Escape a CSV field only when it contains commas, quotes, or newlines.
+ *
+ * @param {string | number} value
+ * @returns {string}
+ */
+function escapeCSVField(value) {
+  const text = String(value);
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
 }
 
 /**
@@ -52,7 +73,7 @@ export function parseCSV(text, requiredColumns = []) {
 export function buildResultCSV(rank, quota) {
   const rows = rank.map(
     (item, index) =>
-      `${index + 1},${item.id},${item.skor.toFixed(4)},${
+      `${index + 1},${escapeCSVField(item.id)},${item.skor.toFixed(4)},${
         index < quota ? "Diterima" : "Tidak"
       }`
   );

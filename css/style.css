@@ -65,10 +65,55 @@ select {
   max-width: 100%;
 }
 
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 tr.ok {
   background: var(--ok);
 }
 
 #cr {
   font-weight: 700;
+}
+
+.mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.mode-switch button.active {
+  border: 2px solid var(--acc);
+  font-weight: 700;
+}
+
+.muted {
+  opacity: 0.8;
+  font-size: 0.92rem;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+#mapping-rows th,
+#mapping-rows td {
+  text-align: left;
 }

@@ -1,0 +1,187 @@
+/**
+ * Pure column mapping and dynamic filter adapter for arbitrary CSV datasets.
+ */
+
+const SAMPLE_SIZE = 10;
+const MAX_AUTO_CRITERIA = 4;
+
+/**
+ * Parse a raw cell value into a finite number, supporting comma decimals (e.g. "3,75").
+ *
+ * @param {unknown} raw
+ * @returns {number} Returns NaN if empty or non-numeric.
+ */
+export function parseNumericValue(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  const text = String(raw).trim();
+  if (!text) return NaN;
+
+  const direct = Number(text);
+  if (Number.isFinite(direct)) return direct;
+
+  if (/^-?\d+,\d+$/.test(text)) {
+    const normalized = Number(text.replace(",", "."));
+    if (Number.isFinite(normalized)) return normalized;
+  }
+
+  return NaN;
+}
+
+/**
+ * Detect CSV columns whose non-empty sampled values are numeric.
+ *
+ * @param {string[]} headers
+ * @param {Array<Record<string, string | number>>} rows
+ * @param {number} [sampleSize=10]
+ * @returns {string[]}
+ */
+export function detectNumericColumns(headers, rows, sampleSize = SAMPLE_SIZE) {
+  const sample = rows.slice(0, sampleSize);
+  if (!sample.length) return [];
+
+  return headers.filter((header) => {
+    const nonEmptyValues = sample
+      .map((row) => String(row[header] ?? "").trim())
+      .filter((val) => val !== "");
+
+    return (
+      nonEmptyValues.length > 0 &&
+      nonEmptyValues.every((val) => Number.isFinite(parseNumericValue(val)))
+    );
+  });
+}
+
+/**
+ * Distribute integer percentage weights summing to 100 across `count` criteria.
+ *
+ * @param {number} count
+ * @returns {number[]}
+ */
+export function buildBalancedWeights(count) {
+  if (count <= 0) return [];
+  const base = Math.floor(100 / count);
+  const remainder = 100 - base * count;
+  return Array.from({ length: count }, (_, idx) =>
+    idx === 0 ? base + remainder : base
+  );
+}
+
+/**
+ * Build a default custom mapping configuration from detected CSV headers and rows.
+ *
+ * @param {string[]} headers
+ * @param {Array<Record<string, string | number>>} rows
+ * @returns {{
+ *   identityColumn: string,
+ *   criteria: Array<{ id: string, column: string, label: string, type: "benefit" | "cost", weight: number, display: string }>,
+ *   filters: Array<{ id: string, column: string, operator: "eq" | "neq" | "gte" | "lte", value: string }>
+ * }}
+ */
+export function createDefaultCustomConfig(headers, rows) {
+  const numericColumns = detectNumericColumns(headers, rows);
+  const selectedColumns = (
+    numericColumns.length ? numericColumns : headers.slice(0, 1)
+  ).slice(0, MAX_AUTO_CRITERIA);
+
+  const weights = buildBalancedWeights(selectedColumns.length);
+  const criteria = selectedColumns.map((column, index) => ({
+    id: `custom_${index + 1}`,
+    column,
+    label: column,
+    type: "benefit",
+    weight: weights[index],
+    display: "raw",
+  }));
+
+  const identityCandidate = headers.find((header) =>
+    /^(nama|name|nim|npm|nis|id|kode)$/i.test(header.trim())
+  );
+
+  return {
+    identityColumn: identityCandidate || "",
+    criteria,
+    filters: [],
+  };
+}
+
+/**
+ * Apply dynamic filter rules sequentially to raw CSV rows.
+ * Incomplete rules (missing column or empty value) are ignored.
+ *
+ * @param {Array<Record<string, string | number>>} rows
+ * @param {Array<{ column: string, operator: "eq" | "neq" | "gte" | "lte", value: string }>} filters
+ * @returns {Array<Record<string, string | number>>}
+ */
+export function applyDynamicFilters(rows, filters = []) {
+  const activeFilters = filters.filter(
+    (filter) => filter.column && String(filter.value ?? "").trim() !== ""
+  );
+  if (!activeFilters.length) return rows;
+
+  return rows.filter((row) =>
+    activeFilters.every((filter) => {
+      const cellText = String(row[filter.column] ?? "").trim();
+      const targetText = String(filter.value).trim();
+
+      switch (filter.operator) {
+        case "eq":
+          return cellText === targetText;
+        case "neq":
+          return cellText !== targetText;
+        case "gte": {
+          const cellNum = parseNumericValue(cellText);
+          const targetNum = parseNumericValue(targetText);
+          return (
+            Number.isFinite(cellNum) &&
+            Number.isFinite(targetNum) &&
+            cellNum >= targetNum
+          );
+        }
+        case "lte": {
+          const cellNum = parseNumericValue(cellText);
+          const targetNum = parseNumericValue(targetText);
+          return (
+            Number.isFinite(cellNum) &&
+            Number.isFinite(targetNum) &&
+            cellNum <= targetNum
+          );
+        }
+        default:
+          return true;
+      }
+    })
+  );
+}
+
+/**
+ * Filter raw rows and extract generic SAW candidate objects using custom column mapping.
+ *
+ * @param {Array<Record<string, string | number>>} rows
+ * @param {{
+ *   identityColumn?: string,
+ *   criteria: Array<{ id: string, column: string }>,
+ *   filters?: Array<{ column: string, operator: "eq" | "neq" | "gte" | "lte", value: string }>
+ * }} customConfig
+ * @returns {Array<{ id: string | number, values: Record<string, number> }>}
+ */
+export function adaptCustomCandidates(rows, customConfig) {
+  const filteredRows = applyDynamicFilters(rows, customConfig.filters);
+  const { identityColumn, criteria } = customConfig;
+
+  return filteredRows.map((row) => {
+    const rawIdentity = identityColumn
+      ? String(row[identityColumn] ?? "").trim()
+      : "";
+    const values = Object.fromEntries(
+      criteria.map((criterion) => {
+        const parsed = parseNumericValue(row[criterion.column]);
+        return [criterion.id, Number.isFinite(parsed) ? parsed : 0];
+      })
+    );
+
+    return {
+      id: rawIdentity || row.id,
+      values,
+    };
+  });
+}

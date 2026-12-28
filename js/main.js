@@ -1,53 +1,147 @@
 import { buildResultCSV, downloadCSV, parseCSV } from "./csv.js";
-import { ACADEMIC_PRESET } from "./presets.js";
+import {
+  adaptCustomCandidates,
+  createDefaultCustomConfig,
+} from "./mapper.js";
+import { ACADEMIC_PRESET, matchesPreset } from "./presets.js";
 import { calculateSAW } from "./saw.js";
 import {
   $,
+  renderCustomMapping,
+  renderDynamicFilters,
   renderInfo,
+  renderModeUI,
   renderResultTable,
   renderWeightStatus,
   renderWeightTable,
 } from "./ui.js";
 
+let nextCustomId = 100;
+
 const state = {
+  mode: "preset",
+  headers: [],
   data: [],
   preset: ACADEMIC_PRESET,
-  criteria: ACADEMIC_PRESET.criteria.map((criterion) => ({ ...criterion })),
+  presetCriteria: ACADEMIC_PRESET.criteria.map((criterion) => ({ ...criterion })),
+  customConfig: {
+    identityColumn: "",
+    criteria: [],
+    filters: [],
+  },
   rank: [],
 };
 
-function getFilterOptions() {
+function getActiveCriteria() {
+  return state.mode === "custom"
+    ? state.customConfig.criteria
+    : state.presetCriteria;
+}
+
+function getPresetFilterOptions() {
   return {
     enrolledOnly: $("aktif").checked,
     noScholarshipOnly: $("belum").checked,
   };
 }
 
-function update() {
+function renderCalculation() {
   const quota = +$("kuota").value;
-  const candidates = state.preset.adaptCandidates(
-    state.data,
-    getFilterOptions()
+  const criteria = getActiveCriteria();
+  const isCustom = state.mode === "custom";
+
+  const candidates = isCustom
+    ? adaptCustomCandidates(state.data, state.customConfig)
+    : state.preset.adaptCandidates(state.data, getPresetFilterOptions());
+
+  const result = calculateSAW(
+    candidates,
+    criteria,
+    isCustom
+      ? {}
+      : {
+          tieBreakerId: state.preset.tieBreakerId,
+          tieBreakerOrder: state.preset.tieBreakerOrder,
+        }
   );
-  const result = calculateSAW(candidates, state.criteria, {
-    tieBreakerId: state.preset.tieBreakerId,
-    tieBreakerOrder: state.preset.tieBreakerOrder,
-  });
   state.rank = result.rank;
 
   renderWeightStatus($("cr"), result.totalWeight, result.isValidWeight);
   renderInfo($("info"), state.data.length, result.candidateCount);
-  renderResultTable($("hasil"), state.criteria, state.rank, quota);
+  renderResultTable($("hasil"), criteria, state.rank, quota, {
+    identityLabel:
+      isCustom && state.customConfig.identityColumn
+        ? state.customConfig.identityColumn
+        : "No. data",
+  });
+}
+
+function renderAll({ refreshWeights = true } = {}) {
+  const hasData = state.data.length > 0;
+  const presetCompatible = hasData
+    ? matchesPreset(state.headers, state.preset)
+    : true;
+
+  renderModeUI({
+    mode: state.mode,
+    hasData,
+    presetCompatible,
+  });
+
+  if (state.mode === "custom") {
+    renderCustomMapping(state.headers, state.customConfig);
+    renderDynamicFilters(state.headers, state.customConfig.filters);
+  }
+
+  if (refreshWeights) {
+    renderWeightTable($("bobot"), getActiveCriteria(), {
+      showType: state.mode === "custom",
+    });
+  }
+
+  renderCalculation();
+}
+
+function switchMode(targetMode) {
+  if (targetMode === state.mode) return;
+  if (
+    targetMode === "preset" &&
+    state.data.length &&
+    !matchesPreset(state.headers, state.preset)
+  ) {
+    return;
+  }
+
+  if (
+    targetMode === "custom" &&
+    state.headers.length &&
+    !state.customConfig.criteria.length
+  ) {
+    state.customConfig = createDefaultCustomConfig(state.headers, state.data);
+  }
+
+  state.mode = targetMode;
+  renderAll();
 }
 
 function loadCSVText(text) {
-  const parsed = parseCSV(text, state.preset.requiredColumns);
+  const parsed = parseCSV(text);
   if (!parsed.ok) {
     $("info").textContent = parsed.error;
     return;
   }
+
+  state.headers = parsed.headers;
   state.data = parsed.data;
-  update();
+
+  if (matchesPreset(parsed.headers, state.preset)) {
+    state.mode = "preset";
+  } else {
+    state.mode = "custom";
+    state.customConfig = createDefaultCustomConfig(parsed.headers, parsed.data);
+  }
+
+  renderAll();
 }
 
 function bindEvents() {
@@ -58,16 +152,103 @@ function bindEvents() {
     }
   };
 
+  $("mode-preset").onclick = () => switchMode("preset");
+  $("mode-custom").onclick = () => switchMode("custom");
+
+  $("identity-col").onchange = (event) => {
+    state.customConfig.identityColumn = event.target.value;
+    renderCalculation();
+  };
+
+  $("add-criterion").onclick = () => {
+    if (!state.headers.length) return;
+    const defaultCol = state.headers[0];
+    state.customConfig.criteria.push({
+      id: `custom_${++nextCustomId}`,
+      column: defaultCol,
+      label: defaultCol,
+      type: "benefit",
+      weight: 0,
+      display: "raw",
+    });
+    renderAll();
+  };
+
+  $("mapping-rows").onchange = (event) => {
+    const index = event.target.dataset.i;
+    const field = event.target.dataset.field;
+    const criterion = state.customConfig.criteria[index];
+    if (!criterion || !field) return;
+
+    if (field === "column") {
+      const previousCol = criterion.column;
+      criterion.column = event.target.value;
+      if (!criterion.label || criterion.label === previousCol) {
+        criterion.label = event.target.value;
+      }
+      renderAll();
+    } else if (field === "label") {
+      criterion.label = event.target.value.trim() || criterion.column;
+      renderWeightTable($("bobot"), getActiveCriteria(), { showType: true });
+      renderCalculation();
+    } else if (field === "type") {
+      criterion.type = event.target.value === "cost" ? "cost" : "benefit";
+      renderWeightTable($("bobot"), getActiveCriteria(), { showType: true });
+      renderCalculation();
+    }
+  };
+
+  $("mapping-rows").onclick = (event) => {
+    if (event.target.dataset.action !== "remove-criterion") return;
+    const index = Number(event.target.dataset.i);
+    if (state.customConfig.criteria.length <= 1) return;
+    state.customConfig.criteria.splice(index, 1);
+    renderAll();
+  };
+
+  $("add-filter").onclick = () => {
+    if (!state.headers.length) return;
+    state.customConfig.filters.push({
+      id: `filter_${++nextCustomId}`,
+      column: state.headers[0],
+      operator: "eq",
+      value: "",
+    });
+    renderDynamicFilters(state.headers, state.customConfig.filters);
+  };
+
+  const handleFilterUpdate = (event) => {
+    const index = event.target.dataset.i;
+    const field = event.target.dataset.filterField;
+    const filter = state.customConfig.filters[index];
+    if (!filter || !field) return;
+
+    filter[field] = event.target.value;
+    renderCalculation();
+  };
+
+  $("filter-rows").oninput = handleFilterUpdate;
+  $("filter-rows").onchange = handleFilterUpdate;
+
+  $("filter-rows").onclick = (event) => {
+    if (event.target.dataset.action !== "remove-filter") return;
+    const index = Number(event.target.dataset.i);
+    state.customConfig.filters.splice(index, 1);
+    renderDynamicFilters(state.headers, state.customConfig.filters);
+    renderCalculation();
+  };
+
   $("bobot").onchange = (event) => {
     const index = event.target.dataset.i;
-    if (index !== undefined && state.criteria[index]) {
-      state.criteria[index].weight = +event.target.value;
-      update();
+    const criteria = getActiveCriteria();
+    if (index !== undefined && criteria[index]) {
+      criteria[index].weight = +event.target.value;
+      renderCalculation();
     }
   };
 
   ["aktif", "belum", "kuota"].forEach((id) => {
-    $(id).onchange = update;
+    $(id).onchange = renderCalculation;
   });
 
   $("unduh").onclick = () => {
@@ -78,9 +259,8 @@ function bindEvents() {
 }
 
 function init() {
-  renderWeightTable($("bobot"), state.criteria);
   bindEvents();
-  update();
+  renderAll();
 
   fetch("data.csv")
     .then((response) => (response.ok ? response.text() : null))
