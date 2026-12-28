@@ -9,6 +9,7 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 ## [2026-12-28]
 
 ### Diubah
+- Menyesuaikan kriteria awal Mode Custom agar memakai padanan kriteria beasiswa Indonesia yang dikenali dari kolom numerik (IPK, nilai akademik, SKS lulus, nilai masuk, penghasilan, tanggungan, prestasi), bukan memilih kolom numerik pertama seperti GDP. Tujuan: mencegah kriteria asing yang tidak relevan muncul otomatis. File terdampak: `js/mapper.js`, `js/ui.js`, `tests/regression.mjs`, `README.md`.
 - **Filter Indonesia**: Menghapus filter bawaan `Enrolled` dan `Scholarship holder`; menggantinya dengan saran filter berbasis kolom Indonesia (prodi, semester, status, IPK, penghasilan, tanggungan, bantuan) yang hanya ditawarkan jika kolom cocok ada. Preset akademik tetap menghitung nilai, tetapi tidak menerapkan filter internasional otomatis. Tujuan: menyesuaikan seleksi dengan konteks pengguna Indonesia tanpa memaksakan syarat universal. File terdampak: `index.html`, `js/main.js`, `js/ui.js`, `js/mapper.js`, `js/presets.js`, `README.md`, `AGENTS.md`, `tests/regression.mjs`.
 
 ### Diperbaiki

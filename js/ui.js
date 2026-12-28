@@ -125,6 +125,10 @@ export function renderCustomMapping(headers, customConfig) {
     return;
   }
 
+  const criteriaHint = customConfig.criteria.length
+    ? '<p class="muted">Kriteria awal memakai padanan istilah beasiswa Indonesia yang dikenali dari header CSV. Kolom sumber tetap mengikuti nama aslinya di file.</p>'
+    : '<p class="muted">Belum ditemukan kolom numerik yang cocok dengan kriteria umum beasiswa Indonesia. Tambahkan kriteria manual jika dataset Anda memakai nama kolom lain.</p>';
+
   const rowsHTML = customConfig.criteria
     .map((criterion, index) => {
       const canDelete = customConfig.criteria.length > 1;
@@ -158,7 +162,7 @@ export function renderCustomMapping(headers, customConfig) {
     })
     .join("");
 
-  $("mapping-rows").innerHTML = `<table>
+  $("mapping-rows").innerHTML = `${criteriaHint}<table>
     <tr><th>Kolom CSV</th><th>Nama kriteria</th><th>Tipe</th><th>Aksi</th></tr>
     ${rowsHTML}
   </table>`;

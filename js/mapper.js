@@ -15,6 +15,16 @@ const INDONESIAN_FILTER_FIELDS = [
   { label: "Status KIP/KKS/bantuan", aliases: ["kip", "kip kuliah", "kks", "penerima bantuan", "status bantuan"] },
 ];
 
+const INDONESIAN_CRITERIA = [
+  { label: "IPK", aliases: ["ipk", "gpa", "grade point average"] },
+  { label: "Rata-rata nilai akademik", aliases: ["rata-rata nilai", "nilai akademik", "academic grade", "curricular units 1st sem (grade)", "curricular units 2nd sem (grade)"] },
+  { label: "Jumlah SKS lulus", aliases: ["sks lulus", "jumlah sks lulus", "curricular units 1st sem (approved)", "curricular units 2nd sem (approved)"] },
+  { label: "Nilai seleksi masuk", aliases: ["nilai seleksi masuk", "nilai masuk", "admission grade"] },
+  { label: "Penghasilan orang tua", aliases: ["penghasilan orang tua", "pendapatan orang tua", "penghasilan ortu"] },
+  { label: "Jumlah tanggungan keluarga", aliases: ["jumlah tanggungan", "tanggungan keluarga", "jumlah saudara tanggungan"] },
+  { label: "Nilai prestasi", aliases: ["nilai prestasi", "skor prestasi", "achievement score"] },
+];
+
 /** Return Indonesian scholarship filter suggestions only when matching CSV columns exist. */
 export function getIndonesianFilterSuggestions(headers) {
   const normalized = headers.map(header => ({ header, key: header.trim().toLocaleLowerCase("id-ID") }));
@@ -97,17 +107,18 @@ export function buildBalancedWeights(count) {
  * }}
  */
 export function createDefaultCustomConfig(headers, rows) {
-  const numericColumns = detectNumericColumns(headers, rows);
-  const selectedColumns = (
-    numericColumns.length ? numericColumns : headers.slice(0, 1)
-  ).slice(0, MAX_AUTO_CRITERIA);
+  const numericColumns = new Set(detectNumericColumns(headers, rows).map(header => header.toLocaleLowerCase("id-ID")));
+  const mapped = INDONESIAN_CRITERIA.flatMap(item => {
+    const column = headers.find(header => item.aliases.includes(header.trim().toLocaleLowerCase("id-ID")) && numericColumns.has(header.toLocaleLowerCase("id-ID")));
+    return column ? [{ column, label: item.label, type: item.label === "Penghasilan orang tua" ? "cost" : "benefit" }] : [];
+  }).slice(0, MAX_AUTO_CRITERIA);
 
-  const weights = buildBalancedWeights(selectedColumns.length);
-  const criteria = selectedColumns.map((column, index) => ({
+  const weights = buildBalancedWeights(mapped.length);
+  const criteria = mapped.map((item, index) => ({
     id: `custom_${index + 1}`,
-    column,
-    label: column,
-    type: "benefit",
+    column: item.column,
+    label: item.label,
+    type: item.type,
     weight: weights[index],
     display: "raw",
   }));
