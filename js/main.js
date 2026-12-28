@@ -32,6 +32,7 @@ const state = {
     filters: [],
   },
   rank: [],
+  candidates: [],
 };
 
 function getActiveCriteria() {
@@ -66,6 +67,8 @@ function renderCalculation() {
         }
   );
   state.rank = result.rank;
+  state.candidates = candidates;
+  if (state.headers.length) try { localStorage.setItem("saw-scholarship-config", JSON.stringify(getConfiguration())); } catch { $("config-message").textContent = "Konfigurasi tidak dapat disimpan di browser ini."; }
   if (isCustom) $("data-validation").textContent = adapted.issues.length
     ? `${adapted.issues.length} nilai bermasalah; ${adapted.filteredCount - candidates.length} baris dikeluarkan. Contoh: ${adapted.issues.slice(0, 3).join(" ")}`
     : `${adapted.filteredCount} baris lolos validasi data.`;
@@ -78,6 +81,23 @@ function renderCalculation() {
         ? state.customConfig.identityColumn
         : "No. data",
   });
+}
+
+function getConfiguration() {
+  return { version: 1, mode: state.mode, quota: Number($("kuota").value), presetFilters: getPresetFilterOptions(), presetCriteria: state.presetCriteria, customConfig: state.customConfig };
+}
+
+function applyConfiguration(config) {
+  if (!config || config.version !== 1 || !["preset", "custom"].includes(config.mode)) throw new Error("Versi atau mode konfigurasi tidak didukung.");
+  const columns = (config.mode === "custom" ? [config.customConfig?.identityColumn, config.customConfig?.tieBreakerColumn, ...(config.customConfig?.criteria || []).map(c => c.column), ...(config.customConfig?.filters || []).map(f => f.column)] : []).filter(Boolean);
+  if (columns.some(column => !state.headers.includes(column))) throw new Error("Konfigurasi merujuk kolom yang tidak ada pada CSV aktif.");
+  if (config.mode === "preset" && !matchesPreset(state.headers, state.preset)) throw new Error("CSV aktif tidak cocok dengan Mode Preset.");
+  if (!Array.isArray(config.presetCriteria) || !Array.isArray(config.customConfig?.criteria) || config.customConfig.criteria.some(c => !["benefit", "cost"].includes(c.type) || !Number.isFinite(Number(c.weight)))) throw new Error("Struktur kriteria atau bobot tidak valid.");
+  state.mode = config.mode; state.presetCriteria = config.presetCriteria; state.customConfig = config.customConfig;
+  $("kuota").value = Number.isFinite(Number(config.quota)) && Number(config.quota) > 0 ? Number(config.quota) : 50;
+  $("aktif").checked = config.presetFilters?.enrolledOnly ?? true;
+  $("belum").checked = config.presetFilters?.noScholarshipOnly ?? true;
+  renderAll();
 }
 
 function renderAll({ refreshWeights = true } = {}) {
@@ -144,6 +164,10 @@ function loadCSVText(text) {
     state.mode = "custom";
     state.customConfig = createDefaultCustomConfig(parsed.headers, parsed.data);
   }
+  try {
+    const saved = JSON.parse(localStorage.getItem("saw-scholarship-config") || "null");
+    if (saved) applyConfiguration(saved);
+  } catch { $("config-message").textContent = "Konfigurasi tersimpan tidak cocok dengan CSV ini; konfigurasi bawaan digunakan."; }
 
   renderAll();
 }
@@ -154,6 +178,11 @@ function bindEvents() {
     if (file) {
       file.text().then(loadCSVText);
     }
+  };
+  $("export-config").onclick = () => downloadCSV(JSON.stringify(getConfiguration(), null, 2), "konfigurasi_saw.json");
+  $("import-config").onchange = async (event) => {
+    try { applyConfiguration(JSON.parse(await event.target.files[0].text())); $("config-message").textContent = "Konfigurasi berhasil dimuat."; }
+    catch (error) { $("config-message").textContent = `Konfigurasi gagal dimuat: ${error.message}`; }
   };
 
   $("mode-preset").onclick = () => switchMode("preset");
@@ -259,7 +288,7 @@ function bindEvents() {
 
   $("unduh").onclick = () => {
     const quota = +$("kuota").value;
-    const csv = buildResultCSV(state.rank, quota);
+    const csv = buildResultCSV(state.rank, quota, getActiveCriteria(), state.mode === "custom" ? state.customConfig.identityColumn || "no_data" : "no_data");
     downloadCSV(csv);
   };
 }

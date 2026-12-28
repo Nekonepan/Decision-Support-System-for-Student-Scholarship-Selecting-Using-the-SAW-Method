@@ -21,6 +21,8 @@ Aplikasi ini dibangun menggunakan HTML, CSS, dan JavaScript murni (**ES Modules*
 - **Tie-breaker Custom**: Pengguna dapat memilih kolom tie-breaker dan urutan naik/turun.
 - **Penentuan Kuota & Pratinjau Hasil**: Menentukan jumlah kuota penerima (`default: 50`) dan menampilkan tabel peringkat hingga `kuota + 10` baris (status **Diterima** dan **Cadangan**).
 - **Ekspor Hasil ke CSV**: Mengunduh seluruh daftar peringkat ke file `hasil_beasiswa.csv`.
+- **Konfigurasi**: Pengaturan disimpan otomatis di `localStorage`, dapat diunduh sebagai JSON, dan dapat dimuat kembali setelah CSV yang sesuai dibuka.
+- **Ekspor Hasil Lengkap**: CSV memuat peringkat, identitas, seluruh nilai kriteria, skor, dan status.
 - **Tema Terang & Gelap Otomatis**: Mengikuti preferensi tema sistem pengguna (`prefers-color-scheme`).
 
 ---
@@ -80,12 +82,13 @@ Parser mendeteksi delimiter `;` atau `,` dari baris header. Aplikasi mendukung d
 
 ### Output (`hasil_beasiswa.csv`)
 
-File unduhan berisi seluruh kandidat yang lolos filter beserta peringkat dan status kelulusan sesuai kuota:
+File unduhan berisi seluruh kandidat yang lolos filter beserta peringkat, identitas, nilai kriteria, skor, dan status sesuai kuota:
 
 ```csv
 peringkat,no_data,skor,status
-1,12,0.9450,Diterima
-2,45,0.9125,Diterima
+peringkat,no_data,Rata-rata nilai,Rasio kelulusan MK,Jumlah MK lulus,Nilai masuk,skor,status
+1,12,12.4,0.91,18,145,0.9450,Diterima
+2,45,11.8,0.87,16,130,0.9125,Diterima
 ...
 51,88,0.6810,Tidak
 ```
@@ -141,7 +144,8 @@ Alternatif lain: gunakan ekstensi **Live Server** di VS Code atau server statis 
 4. Pada **Mode Custom**, pilih kolom identitas (opsional), atur pemetaan kolom ke kriteria (`Benefit`/`Cost`), dan tambahkan filter dinamis bila diperlukan. Pada **Mode Preset**, gunakan checkbox filter status dan penerima beasiswa.
 5. Tentukan jumlah **Kuota** dan sesuaikan persentase **Bobot kriteria (%)** (total bobot harus tepat `100` dan tanpa nilai negatif).
 6. Lihat daftar peringkat pada tabel **Hasil peringkat** (baris berwarna biru menandakan kandidat berstatus **Diterima** sesuai kuota).
-7. Klik **Unduh hasil (CSV)** untuk menyimpan seluruh hasil pemeringkatan ke `hasil_beasiswa.csv`.
+7. Klik **Unduh hasil lengkap (CSV)** untuk menyimpan peringkat dan seluruh nilai kriteria ke `hasil_beasiswa.csv`.
+8. Pengaturan disimpan otomatis pada browser. Gunakan **Unduh konfigurasi (JSON)** untuk cadangan atau pindah perangkat; muat CSV yang sesuai sebelum mengimpor konfigurasi.
 
 ---
 

@@ -70,14 +70,13 @@ function escapeCSVField(value) {
  * @param {number} quota
  * @returns {string}
  */
-export function buildResultCSV(rank, quota) {
-  const rows = rank.map(
-    (item, index) =>
-      `${index + 1},${escapeCSVField(item.id)},${item.skor.toFixed(4)},${
-        index < quota ? "Diterima" : "Tidak"
-      }`
-  );
-  return `peringkat,no_data,skor,status\n${rows.join("\n")}`;
+export function buildResultCSV(rank, quota, criteria = [], identityLabel = "identitas") {
+  const headers = ["peringkat", identityLabel, ...criteria.map((criterion) => criterion.label), "skor", "status"];
+  const rows = rank.map((item, index) => [
+    index + 1, item.id, ...criteria.map((criterion) => item.values[criterion.id]),
+    item.skor.toFixed(4), index < quota ? "Diterima" : "Cadangan",
+  ]);
+  return [headers, ...rows].map((row) => row.map(escapeCSVField).join(",")).join("\n");
 }
 
 /**

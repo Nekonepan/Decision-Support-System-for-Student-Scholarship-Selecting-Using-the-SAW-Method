@@ -9,6 +9,9 @@ Format mengacu pada standar [Keep a Changelog](https://keepachangelog.com/id-ID/
 ## [2026-12-28]
 
 ### Ditambahkan
+- **Fase 4**: Menyimpan konfigurasi ke `localStorage`, menambah ekspor/impor JSON dengan pemeriksaan kompatibilitas kolom, dan memperluas ekspor CSV agar menyertakan identitas serta nilai semua kriteria. Tujuan: memulihkan pengaturan dan membuat hasil dapat ditinjau lengkap. File terdampak: `index.html`, `js/main.js`, `js/csv.js`, `README.md`, `AGENTS.md`.
+
+### Ditambahkan
 - **Fase 3**: Validasi kriteria Mode Custom mengeluarkan baris dengan nilai kosong/non-angka atau Cost negatif dan menampilkan ringkasan masalah; Cost `0` diperlakukan sebagai biaya paling baik. Ditambahkan pemilihan kolom tie-breaker dan urutan naik/turun. Tujuan: mencegah nilai kotor mengubah skor diam-diam dan memberi kendali pengurutan. File terdampak: `index.html`, `js/mapper.js`, `js/main.js`, `js/ui.js`, `js/saw.js`, `README.md`, `AGENTS.md`.
 
 ### Ditambahkan

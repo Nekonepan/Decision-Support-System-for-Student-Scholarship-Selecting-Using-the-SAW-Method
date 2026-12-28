@@ -10,6 +10,9 @@
   <h1>SPK Penerima Beasiswa Prestasi dengan SAW</h1>
   <p>Pilih file data, atur bobot kriteria, lalu lihat peringkatnya.</p>
   <input type="file" id="file" accept=".csv">
+  <p><button type="button" id="export-config">Unduh konfigurasi (JSON)</button>
+    <label>Muat konfigurasi <input type="file" id="import-config" accept=".json,application/json"></label></p>
+  <p id="config-message" class="muted" aria-live="polite"></p>
   <p id="info">Belum ada data.</p>
 
   <div class="mode-switch">
@@ -57,7 +60,7 @@
   <p id="cr"></p>
 
   <h2>Hasil peringkat</h2>
-  <p><button id="unduh">Unduh hasil (CSV)</button></p>
+    <p><button id="unduh">Unduh hasil lengkap (CSV)</button></p>
   <div class="w"><table id="hasil"></table></div>
 
   <script type="module" src="js/main.js"></script>

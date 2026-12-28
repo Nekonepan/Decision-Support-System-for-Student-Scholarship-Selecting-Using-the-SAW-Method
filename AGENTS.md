@@ -54,7 +54,7 @@ Ke depan, pengembangan proyek ini **menggunakan pendekatan hybrid** yang memisah
    - **Fase 1 (Selesai)**: Pisahkan ekstraksi dataset bawaan ke `js/presets.js` (`ACADEMIC_PRESET`) dan ubah `js/saw.js` menjadi mesin generik (`calculateSAW` dengan dukungan `benefit` & `cost`, pengaman pembagian nol, serta *tie-breaker* terkonfigurasi).
    - **Fase 2 (Selesai)**: Tambahkan modul `js/mapper.js` serta UI *column mapping* (Mode Custom) dan filter dinamis (`=`, `≠`, `≥`, `≤`) setelah CSV dibaca, lengkap dengan deteksi otomatis preset vs custom.
    - **Fase 3 (Selesai)**: Mode Custom mengeluarkan baris dengan nilai kriteria kosong/non-angka atau Cost negatif, melaporkan masalah data, menganggap Cost `0` sebagai nilai terbaik, dan menyediakan pemilihan kolom identitas/tie-breaker serta urutan.
-   - **Fase 4**: Tambahkan simpan/muat konfigurasi (JSON/`localStorage`) serta ekspor CSV lengkap dengan kolom identitas dan nilai kriteria.
+   - **Fase 4 (Selesai)**: Konfigurasi analisis disimpan di `localStorage`, diekspor/diimpor sebagai JSON setelah validasi kolom, dan hasil CSV memuat identitas serta nilai setiap kriteria.
 
 ---
 
